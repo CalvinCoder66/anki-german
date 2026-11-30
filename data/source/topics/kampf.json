@@ -3,7 +3,7 @@
   "phrases": [
     {
       "phrase": "der Abwehrzauber",
-      "meaning": "defensive spell, protective magic",
+      "meaning": "defensive spell, protective magic (also: Schutzzauber)",
       "level": 5.0,
       "example": "Ein starker [Abwehrzauber] schützte das Tor der Burg.",
       "example_en": "A powerful defensive spell protected the castle gate."
@@ -19,8 +19,8 @@
       "phrase": "auf etwas {ab}gestimmt sein",
       "meaning": "to be tuned to, to be designed for something",
       "level": 5.0,
-      "example": "Die Panzerung [ist] speziell [auf] Laserwaffen [{ab}gestimmt].",
-      "example_en": "The armour is specially designed against laser weapons."
+      "example": "Der Schild [ist] genau [auf] die Frequenz der Laser [{ab}gestimmt].",
+      "example_en": "The shield is precisely tuned to the lasers' frequency."
     },
     {
       "phrase": "zerstreuen",
@@ -38,10 +38,10 @@
     },
     {
       "phrase": "deren",
-      "meaning": "(gen. of die, fem./plural) whose; their (where ihr would be ambiguous)",
+      "meaning": "whose (relative pronoun for feminine and plural nouns); her/their, meaning the latter's (demonstrative: refers to the last-mentioned person, not the subject)",
       "level": 4.5,
-      "example": "Die Piloten und [deren] Roboter wurden nach dem Sieg gefeiert.",
-      "example_en": "The pilots and their robots were celebrated after the victory."
+      "example": "Die Pilotin sprach mit ihrer Kollegin und [deren] Mechaniker.",
+      "example_en": "The pilot spoke to her colleague and the colleague's mechanic."
     },
     {
       "phrase": "durchbohren",
@@ -73,7 +73,7 @@
     },
     {
       "phrase": "das Geschoss",
-      "meaning": "projectile, shell, bullet",
+      "meaning": "projectile, missile; floor, storey (Erdgeschoss, Obergeschoss)",
       "level": 5.0,
       "example": "Ein [Geschoss] schlug direkt neben dem Hangar ein.",
       "example_en": "A shell struck right next to the hangar."
@@ -115,7 +115,7 @@
     },
     {
       "phrase": "einen Pfeil {ab}schießen",
-      "meaning": "to shoot an arrow",
+      "meaning": "to shoot an arrow (abschießen alone usually means to shoot down)",
       "level": 4.5,
       "example": "Sie [schoss] [einen Pfeil] auf die Zielscheibe [{ab}].",
       "example_en": "She shot an arrow at the target."
@@ -188,7 +188,7 @@
       "phrase": "das Schwert ziehen",
       "meaning": "to draw one's sword",
       "level": 4.5,
-      "example": "Der Ritter [zog] langsam [sein Schwert].",
+      "example": "Der Ritter [zog] langsam sein [Schwert].",
       "example_en": "The knight slowly drew his sword."
     },
     {
@@ -229,7 +229,7 @@
     },
     {
       "phrase": "die Rüstung",
-      "meaning": "armour (suit of)",
+      "meaning": "armour (suit of); armament, arms (Rüstungsindustrie, aufrüsten)",
       "level": 4.5,
       "example": "In der schweren [Rüstung] konnte er kaum laufen.",
       "example_en": "He could barely walk in the heavy armour."
@@ -254,7 +254,7 @@
       "literal": "to perform resistance",
       "level": 4.5,
       "example": "Die kleine Stadt [leistete] wochenlang [Widerstand].",
-      "example_en": "The small town held out for weeks."
+      "example_en": "The small town put up resistance for weeks."
     },
     {
       "phrase": "sich zur Wehr setzen",
@@ -279,7 +279,7 @@
     },
     {
       "phrase": "der Schild",
-      "meaning": "shield (das Schild = sign)",
+      "meaning": "shield, pl. die Schilde (das Schild = sign, pl. die Schilder)",
       "level": 4.0,
       "example": "Der Krieger hob [den Schild] über den Kopf.",
       "example_en": "The warrior raised the shield above his head."
@@ -323,8 +323,8 @@
       "phrase": "etwas {ab}fangen",
       "meaning": "to intercept, to catch",
       "level": 4.5,
-      "example": "Der Torwart [fing] den Ball sicher [{ab}].",
-      "example_en": "The goalkeeper caught the ball safely."
+      "example": "Der Schild [fing] die Rakete [{ab}].",
+      "example_en": "The shield intercepted the missile."
     },
     {
       "phrase": "{ab}prallen",
@@ -363,7 +363,7 @@
     },
     {
       "phrase": "{zurück}schlagen",
-      "meaning": "to strike back, to hit back",
+      "meaning": "to strike back, to hit back; (einen Angriff ~) to repel, to beat back",
       "level": 4.5,
       "example": "Nach dem ersten Angriff [schlug] die Armee sofort [{zurück}].",
       "example_en": "After the first attack the army struck back at once."
