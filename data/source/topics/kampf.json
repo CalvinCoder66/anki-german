@@ -589,7 +589,7 @@
     },
     {
       "phrase": "hinhaltender Widerstand",
-      "meaning": "delaying resistance, delaying action",
+      "meaning": "delaying resistance, delaying action (historical; today: Verzögerung)",
       "literal": "stalling resistance",
       "level": 5.5,
       "example": "Die Nachhut leistete [hinhaltenden Widerstand], damit die anderen entkommen konnten.",
@@ -618,7 +618,7 @@
     },
     {
       "phrase": "durchbrechen",
-      "meaning": "(inseparable) to break through",
+      "meaning": "(inseparable) to break through; (separable) to break in two",
       "level": 5.0,
       "example": "Die Truppen [durchbrachen] die feindlichen Linien.",
       "example_en": "The troops broke through the enemy lines."
@@ -717,7 +717,7 @@
     },
     {
       "phrase": "der Nachschub",
-      "meaning": "supplies, supply line",
+      "meaning": "supplies, resupply (supply line: Nachschubweg)",
       "level": 5.0,
       "example": "Ohne [Nachschub] konnte die Armee nicht weiterkämpfen.",
       "example_en": "Without supplies the army couldn't keep fighting."
@@ -760,7 +760,7 @@
     },
     {
       "phrase": "der Waffenstillstand",
-      "meaning": "ceasefire, armistice",
+      "meaning": "(formal) ceasefire, armistice (Waffenruhe = temporary or local ceasefire)",
       "level": 5.0,
       "example": "Beide Seiten einigten sich auf einen [Waffenstillstand].",
       "example_en": "Both sides agreed on a ceasefire."

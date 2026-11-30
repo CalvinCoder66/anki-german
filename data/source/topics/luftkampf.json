@@ -10,8 +10,8 @@
     },
     {
       "phrase": "das Jagdflugzeug",
-      "meaning": "fighter (aircraft); colloq. der Jäger",
-      "literal": "hunting aircraft",
+      "meaning": "fighter (aircraft); military shorthand: der Jäger",
+      "literal": "fighter-role aircraft (Jagd = hunt)",
       "level": 5.0,
       "example": "Das [Jagdflugzeug] ist viel wendiger als der Bomber.",
       "example_en": "The fighter is much more agile than the bomber."
@@ -19,7 +19,7 @@
     {
       "phrase": "der Abfangjäger",
       "meaning": "interceptor",
-      "literal": "interception hunter",
+      "literal": "interception fighter (Jäger = fighter)",
       "level": 5.5,
       "example": "Zwei [Abfangjäger] stiegen sofort auf.",
       "example_en": "Two interceptors took off immediately."
@@ -55,7 +55,7 @@
     },
     {
       "phrase": "der Flügelmann",
-      "meaning": "wingman",
+      "meaning": "wingman (Luftwaffe: Rottenflieger; leader: Rottenführer; the pair: die Rotte)",
       "literal": "wing man",
       "level": 5.5,
       "example": "Der [Flügelmann] blieb die ganze Zeit dicht hinter ihr.",
@@ -73,7 +73,7 @@
       "meaning": "ejection seat",
       "literal": "catapult seat",
       "level": 5.0,
-      "example": "Kurz vor dem Absturz betätigte der Pilot den [Schleudersitz].",
+      "example": "Kurz vor dem Absturz löste der Pilot den [Schleudersitz] aus.",
       "example_en": "Just before the crash the pilot ejected."
     },
     {
@@ -84,22 +84,22 @@
       "example_en": "With the afterburner on, the jet uses an enormous amount of fuel."
     },
     {
-      "phrase": "{auf}tanken",
-      "meaning": "to refuel",
-      "level": 4.5,
-      "example": "Der Jet wurde in der Luft [{auf}getankt].",
+      "phrase": "betanken",
+      "meaning": "to refuel (aircraft, vehicle); Luftbetankung = air-to-air refuelling",
+      "level": 5.0,
+      "example": "Der Jet wurde in der Luft [betankt].",
       "example_en": "The jet was refuelled in mid-air."
     },
     {
       "phrase": "die Rakete",
-      "meaning": "missile; rocket",
+      "meaning": "missile; rocket (guided missile, official: Lenkflugkörper)",
       "level": 4.0,
       "example": "Die [Rakete] stieg steil in den Himmel.",
       "example_en": "The missile climbed steeply into the sky."
     },
     {
       "phrase": "die Luft-Luft-Rakete",
-      "meaning": "air-to-air missile",
+      "meaning": "air-to-air missile (official: Luft-Luft-Lenkflugkörper)",
       "level": 5.5,
       "example": "Der Jäger trägt vier [Luft-Luft-Raketen] unter den Flügeln.",
       "example_en": "The fighter carries four air-to-air missiles under its wings."
@@ -115,14 +115,14 @@
     {
       "phrase": "der Marschflugkörper",
       "meaning": "cruise missile",
-      "literal": "marching flying body",
+      "literal": "cruise-flight body",
       "level": 5.5,
       "example": "Ein [Marschflugkörper] fliegt sehr tief, um dem Radar zu entgehen.",
       "example_en": "A cruise missile flies very low to evade radar."
     },
     {
       "phrase": "der Gefechtskopf",
-      "meaning": "warhead",
+      "meaning": "warhead (also: Sprengkopf)",
       "literal": "battle head",
       "level": 5.5,
       "example": "Die Rakete trägt einen schweren [Gefechtskopf].",
@@ -136,11 +136,11 @@
       "example_en": "The bomber dropped its bombs over the target."
     },
     {
-      "phrase": "gelenkte Munition",
-      "meaning": "guided munitions",
-      "literal": "steered ammunition",
+      "phrase": "die Lenkmunition",
+      "meaning": "guided munitions (also: Präzisionsmunition)",
+      "literal": "steering ammunition",
       "level": 5.5,
-      "example": "Mit [gelenkter Munition] trifft man selbst kleine Ziele.",
+      "example": "Mit [Lenkmunition] trifft man selbst kleine Ziele.",
       "example_en": "With guided munitions you can hit even small targets."
     },
     {
@@ -168,30 +168,37 @@
     },
     {
       "phrase": "ein Ziel erfassen",
-      "meaning": "to lock onto a target, to acquire a target",
+      "meaning": "to acquire, to detect a target (lock-on: aufschalten)",
       "literal": "to grasp a target",
       "level": 5.0,
       "example": "Das Radar hat das [Ziel] [erfasst].",
-      "example_en": "The radar has locked onto the target."
+      "example_en": "The radar has acquired the target."
     },
     {
-      "phrase": "die Täuschkörper",
-      "meaning": "decoys (chaff and flares)",
+      "phrase": "sich auf ein Ziel {auf}schalten",
+      "meaning": "to lock onto a target (Aufschaltung = lock-on)",
+      "level": 5.5,
+      "example": "Die Rakete [schaltete sich] [auf] den Bomber [{auf}].",
+      "example_en": "The missile locked onto the bomber."
+    },
+    {
+      "phrase": "der Täuschkörper",
+      "meaning": "decoy, pl. die Täuschkörper (chaff and flares)",
       "literal": "deception bodies",
       "level": 5.5,
       "example": "Der Hubschrauber stieß [Täuschkörper] aus, um die Rakete abzulenken.",
       "example_en": "The helicopter released decoys to divert the missile."
     },
     {
-      "phrase": "die Düppel",
-      "meaning": "chaff (radar-reflecting strips)",
+      "phrase": "der Düppel",
+      "meaning": "chaff, pl. die Düppel (also: Düppelstreifen)",
       "level": 5.5,
       "example": "Der Jet warf [Düppel] ab, und das Radar verlor ihn.",
-      "example_en": "The jet dropped chaff, and the radar lost him."
+      "example_en": "The jet dropped chaff, and the radar lost it."
     },
     {
       "phrase": "die Flares",
-      "meaning": "flares (infrared decoys; also: Leuchtkörper)",
+      "meaning": "flares (infrared decoys; technical: IR-Täuschkörper)",
       "level": 5.0,
       "example": "Gegen wärmesuchende Raketen setzt der Pilot [Flares] ein.",
       "example_en": "The pilot uses flares against heat-seeking missiles."
@@ -255,7 +262,7 @@
     },
     {
       "phrase": "die Luftüberlegenheit",
-      "meaning": "air superiority",
+      "meaning": "air superiority (air supremacy: die Luftherrschaft)",
       "level": 5.5,
       "example": "Ohne [Luftüberlegenheit] ist eine Landung zu gefährlich.",
       "example_en": "Without air superiority a landing is too dangerous."
@@ -273,14 +280,14 @@
       "meaning": "turning fight, dogfight",
       "literal": "curve fight",
       "level": 5.5,
-      "example": "Im [Kurvenkampf] ist das leichtere Flugzeug im Vorteil.",
-      "example_en": "In a turning fight the lighter aircraft has the advantage."
+      "example": "Im [Kurvenkampf] ist das wendigere Flugzeug im Vorteil.",
+      "example_en": "In a turning fight the more agile aircraft has the advantage."
     },
     {
       "phrase": "ein Manöver fliegen",
       "meaning": "to fly a manoeuvre",
       "level": 5.0,
-      "example": "Der Pilot [flog] ein gewagtes [Manöver].",
+      "example": "Der Pilot [flog] [ein] gewagtes [Manöver].",
       "example_en": "The pilot flew a daring manoeuvre."
     },
     {
@@ -337,7 +344,7 @@
     },
     {
       "phrase": "die Fliehkraft",
-      "meaning": "centrifugal force (in a turn: g-force)",
+      "meaning": "centrifugal force (pilots: G-Kräfte, g-force)",
       "literal": "fleeing force",
       "level": 5.0,
       "example": "In der engen Kurve drückte ihn die [Fliehkraft] in den Sitz.",
@@ -374,7 +381,7 @@
     },
     {
       "phrase": "notlanden",
-      "meaning": "to make an emergency landing",
+      "meaning": "to make an emergency landing (mostly infinitive and participle: musste notlanden, ist notgelandet)",
       "level": 4.5,
       "example": "Das Flugzeug musste auf einem Acker [notlanden].",
       "example_en": "The aircraft had to make an emergency landing in a field."
