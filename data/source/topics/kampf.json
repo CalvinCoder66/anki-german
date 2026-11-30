@@ -1,0 +1,546 @@
+{
+  "deck": "Kampf & Abwehr",
+  "phrases": [
+    {
+      "phrase": "der Abwehrzauber",
+      "meaning": "defensive spell, protective magic",
+      "level": 5.0,
+      "example": "Ein starker [Abwehrzauber] schützte das Tor der Burg.",
+      "example_en": "A powerful defensive spell protected the castle gate."
+    },
+    {
+      "phrase": "der Angriffszauber",
+      "meaning": "offensive spell, attack magic",
+      "level": 5.0,
+      "example": "Der junge Magier übte jeden Tag einen einfachen [Angriffszauber].",
+      "example_en": "The young mage practised a simple attack spell every day."
+    },
+    {
+      "phrase": "auf etwas {ab}gestimmt sein",
+      "meaning": "to be tuned to, to be designed for something",
+      "level": 5.0,
+      "example": "Die Panzerung [ist] speziell [auf] Laserwaffen [{ab}gestimmt].",
+      "example_en": "The armour is specially designed against laser weapons."
+    },
+    {
+      "phrase": "zerstreuen",
+      "meaning": "to scatter, to disperse; (sich ~) to take one's mind off things",
+      "level": 5.0,
+      "example": "Der Schild [zerstreute] die Energie des Strahls in alle Richtungen.",
+      "example_en": "The shield scattered the beam's energy in all directions."
+    },
+    {
+      "phrase": "die Schlagkraft",
+      "meaning": "striking power, punch; effectiveness",
+      "level": 5.0,
+      "example": "Mit den neuen Raketen hat die Einheit ihre [Schlagkraft] verdoppelt.",
+      "example_en": "With the new missiles the unit has doubled its striking power."
+    },
+    {
+      "phrase": "deren",
+      "meaning": "(gen. of die, fem./plural) whose; their (where ihr would be ambiguous)",
+      "level": 4.5,
+      "example": "Die Piloten und [deren] Roboter wurden nach dem Sieg gefeiert.",
+      "example_en": "The pilots and their robots were celebrated after the victory."
+    },
+    {
+      "phrase": "durchbohren",
+      "meaning": "to pierce (right through)",
+      "level": 5.0,
+      "example": "Der Pfeil [durchbohrte] den hölzernen Schild.",
+      "example_en": "The arrow pierced the wooden shield."
+    },
+    {
+      "phrase": "durchdringen",
+      "meaning": "to penetrate, to get through",
+      "level": 5.0,
+      "example": "Kein Geschoss kann diese Panzerung [durchdringen].",
+      "example_en": "No projectile can penetrate this armour."
+    },
+    {
+      "phrase": "die Durchschlagskraft",
+      "meaning": "penetrating power; (fig.) impact",
+      "level": 5.5,
+      "example": "Die neue Munition hat eine enorme [Durchschlagskraft].",
+      "example_en": "The new ammunition has enormous penetrating power."
+    },
+    {
+      "phrase": "der Schwachpunkt",
+      "meaning": "weak point, weak spot",
+      "level": 4.5,
+      "example": "Jede Rüstung hat irgendwo einen [Schwachpunkt].",
+      "example_en": "Every suit of armour has a weak spot somewhere."
+    },
+    {
+      "phrase": "das Geschoss",
+      "meaning": "projectile, shell, bullet",
+      "level": 5.0,
+      "example": "Ein [Geschoss] schlug direkt neben dem Hangar ein.",
+      "example_en": "A shell struck right next to the hangar."
+    },
+    {
+      "phrase": "{ein}schlagen",
+      "meaning": "(shell, lightning) to hit, to strike",
+      "level": 4.5,
+      "example": "Die Granate [schlug] wenige Meter vor uns [{ein}].",
+      "example_en": "The shell hit a few metres in front of us."
+    },
+    {
+      "phrase": "die Granate",
+      "meaning": "grenade; (artillery) shell",
+      "level": 4.5,
+      "example": "Der Soldat warf eine [Granate] über die Mauer.",
+      "example_en": "The soldier threw a grenade over the wall."
+    },
+    {
+      "phrase": "die Kugel",
+      "meaning": "bullet; ball, sphere",
+      "level": 4.0,
+      "example": "Die [Kugel] verfehlte ihn nur um wenige Zentimeter.",
+      "example_en": "The bullet missed him by only a few centimetres."
+    },
+    {
+      "phrase": "die Kanone",
+      "meaning": "cannon",
+      "level": 4.0,
+      "example": "Auf dem Schiff standen zwölf schwere [Kanonen].",
+      "example_en": "There were twelve heavy cannons on the ship."
+    },
+    {
+      "phrase": "{ab}feuern",
+      "meaning": "to fire (a weapon, a shot)",
+      "level": 4.5,
+      "example": "Der Roboter [feuerte] beide Kanonen gleichzeitig [{ab}].",
+      "example_en": "The robot fired both cannons at the same time."
+    },
+    {
+      "phrase": "einen Pfeil {ab}schießen",
+      "meaning": "to shoot an arrow",
+      "level": 4.5,
+      "example": "Sie [schoss] [einen Pfeil] auf die Zielscheibe [{ab}].",
+      "example_en": "She shot an arrow at the target."
+    },
+    {
+      "phrase": "{nach}laden",
+      "meaning": "to reload",
+      "level": 4.5,
+      "example": "Nach jedem Schuss musste er [{nach}laden].",
+      "example_en": "He had to reload after every shot."
+    },
+    {
+      "phrase": "die Munition",
+      "meaning": "ammunition",
+      "level": 4.5,
+      "example": "Uns geht langsam die [Munition] aus.",
+      "example_en": "We're slowly running out of ammunition."
+    },
+    {
+      "phrase": "der Rückstoß",
+      "meaning": "recoil",
+      "level": 5.5,
+      "example": "Der [Rückstoß] des Gewehrs warf ihn fast um.",
+      "example_en": "The rifle's recoil almost knocked him over."
+    },
+    {
+      "phrase": "sich {auf}laden",
+      "meaning": "to charge (up)",
+      "level": 4.5,
+      "example": "Die Laserkanone [lädt sich] gerade [{auf}].",
+      "example_en": "The laser cannon is charging up."
+    },
+    {
+      "phrase": "der Beschuss",
+      "meaning": "fire, shelling, bombardment",
+      "level": 5.0,
+      "example": "Das Lager lag stundenlang unter [Beschuss].",
+      "example_en": "The camp was under fire for hours."
+    },
+    {
+      "phrase": "auf etwas zielen",
+      "meaning": "to aim at something",
+      "level": 4.0,
+      "example": "Er [zielte] genau [auf] die Mitte der Zielscheibe.",
+      "example_en": "He aimed right at the centre of the target."
+    },
+    {
+      "phrase": "ins Schwarze treffen",
+      "meaning": "to hit the bull's-eye; (fig.) to hit the nail on the head",
+      "literal": "to hit into the black",
+      "level": 4.5,
+      "example": "Mit dem letzten Pfeil [traf] sie [ins Schwarze].",
+      "example_en": "With her last arrow she hit the bull's-eye."
+    },
+    {
+      "phrase": "verfehlen",
+      "meaning": "to miss (a target)",
+      "level": 4.5,
+      "example": "Der erste Schuss [verfehlte] das Ziel knapp.",
+      "example_en": "The first shot narrowly missed the target."
+    },
+    {
+      "phrase": "der Treffer",
+      "meaning": "hit; (football) goal",
+      "level": 4.5,
+      "example": "Die Schützin landete drei [Treffer] hintereinander.",
+      "example_en": "The markswoman scored three hits in a row."
+    },
+    {
+      "phrase": "das Schwert ziehen",
+      "meaning": "to draw one's sword",
+      "level": 4.5,
+      "example": "Der Ritter [zog] langsam [sein Schwert].",
+      "example_en": "The knight slowly drew his sword."
+    },
+    {
+      "phrase": "die Klinge",
+      "meaning": "blade",
+      "level": 4.5,
+      "example": "Die [Klinge] des Schwertes glänzte in der Sonne.",
+      "example_en": "The sword's blade gleamed in the sun."
+    },
+    {
+      "phrase": "die Klingen kreuzen",
+      "meaning": "to cross swords",
+      "literal": "to cross the blades",
+      "level": 5.5,
+      "example": "Die beiden Rivalen [kreuzten] endlich [die Klingen].",
+      "example_en": "The two rivals finally crossed swords."
+    },
+    {
+      "phrase": "parieren",
+      "meaning": "to parry; (colloq.) to obey",
+      "level": 5.0,
+      "example": "Sie [parierte] den Schlag mit ihrem Schwert.",
+      "example_en": "She parried the blow with her sword."
+    },
+    {
+      "phrase": "stumpf",
+      "meaning": "blunt, dull",
+      "level": 4.5,
+      "example": "Mit dem [stumpfen] Messer kann man kein Brot schneiden.",
+      "example_en": "You can't cut bread with the blunt knife."
+    },
+    {
+      "phrase": "schmieden",
+      "meaning": "to forge",
+      "level": 4.5,
+      "example": "Der Schmied [schmiedete] ein neues Schwert.",
+      "example_en": "The blacksmith forged a new sword."
+    },
+    {
+      "phrase": "die Rüstung",
+      "meaning": "armour (suit of)",
+      "level": 4.5,
+      "example": "In der schweren [Rüstung] konnte er kaum laufen.",
+      "example_en": "He could barely walk in the heavy armour."
+    },
+    {
+      "phrase": "die Panzerung",
+      "meaning": "armour plating",
+      "level": 5.0,
+      "example": "Die [Panzerung] des Fahrzeugs hielt dem Beschuss stand.",
+      "example_en": "The vehicle's armour plating withstood the fire."
+    },
+    {
+      "phrase": "einer Sache {stand}halten",
+      "meaning": "to withstand something, to hold up against",
+      "level": 5.0,
+      "example": "Die Brücke [hält] auch starken Stürmen [{stand}].",
+      "example_en": "The bridge withstands even strong storms."
+    },
+    {
+      "phrase": "Widerstand leisten",
+      "meaning": "to put up resistance, to resist",
+      "literal": "to perform resistance",
+      "level": 4.5,
+      "example": "Die kleine Stadt [leistete] wochenlang [Widerstand].",
+      "example_en": "The small town held out for weeks."
+    },
+    {
+      "phrase": "sich zur Wehr setzen",
+      "meaning": "to fight back, to defend oneself",
+      "level": 5.0,
+      "example": "Die Katze [setzte sich] heftig [zur Wehr].",
+      "example_en": "The cat fought back fiercely."
+    },
+    {
+      "phrase": "widerstandsfähig",
+      "meaning": "resistant, robust, hardy",
+      "level": 5.0,
+      "example": "Diese Pflanze ist sehr [widerstandsfähig] gegen Kälte.",
+      "example_en": "This plant is very resistant to cold."
+    },
+    {
+      "phrase": "unverwundbar",
+      "meaning": "invulnerable",
+      "level": 5.0,
+      "example": "In dem Spiel ist dein Held zehn Sekunden lang [unverwundbar].",
+      "example_en": "In the game your hero is invulnerable for ten seconds."
+    },
+    {
+      "phrase": "der Schild",
+      "meaning": "shield (das Schild = sign)",
+      "level": 4.0,
+      "example": "Der Krieger hob [den Schild] über den Kopf.",
+      "example_en": "The warrior raised the shield above his head."
+    },
+    {
+      "phrase": "die Barriere",
+      "meaning": "barrier",
+      "level": 4.5,
+      "example": "Eine unsichtbare [Barriere] umgab das Schloss.",
+      "example_en": "An invisible barrier surrounded the castle."
+    },
+    {
+      "phrase": "etwas {ab}schirmen",
+      "meaning": "to shield, to screen something",
+      "level": 5.0,
+      "example": "Die Mauer [schirmt] das Haus vom Straßenlärm [{ab}].",
+      "example_en": "The wall shields the house from the street noise."
+    },
+    {
+      "phrase": "einen Angriff {ab}wehren",
+      "meaning": "to repel, to fend off an attack",
+      "level": 4.5,
+      "example": "Die Verteidiger [wehrten] [den Angriff] mühelos [{ab}].",
+      "example_en": "The defenders fended off the attack with ease."
+    },
+    {
+      "phrase": "sich verteidigen",
+      "meaning": "to defend oneself",
+      "level": 4.0,
+      "example": "Im Kurs lernen wir, [uns] zu [verteidigen].",
+      "example_en": "In the course we learn to defend ourselves."
+    },
+    {
+      "phrase": "{aus}weichen",
+      "meaning": "to dodge, to avoid",
+      "level": 4.0,
+      "example": "Der Pilot konnte der Rakete gerade noch [{aus}weichen].",
+      "example_en": "The pilot only just managed to dodge the missile."
+    },
+    {
+      "phrase": "etwas {ab}fangen",
+      "meaning": "to intercept, to catch",
+      "level": 4.5,
+      "example": "Der Torwart [fing] den Ball sicher [{ab}].",
+      "example_en": "The goalkeeper caught the ball safely."
+    },
+    {
+      "phrase": "{ab}prallen",
+      "meaning": "to bounce off, to ricochet",
+      "level": 5.0,
+      "example": "Die Kugeln [prallten] einfach an der Panzerung [{ab}].",
+      "example_en": "The bullets simply bounced off the armour."
+    },
+    {
+      "phrase": "in Deckung gehen",
+      "meaning": "to take cover",
+      "level": 4.5,
+      "example": "Als es knallte, [gingen] alle [in Deckung].",
+      "example_en": "When there was a bang, everyone took cover."
+    },
+    {
+      "phrase": "die Stellung halten",
+      "meaning": "to hold the position, to hold the fort",
+      "level": 5.0,
+      "example": "Wir [halten] [die Stellung], bis Verstärkung kommt.",
+      "example_en": "We'll hold the position until reinforcements arrive."
+    },
+    {
+      "phrase": "in die Defensive geraten",
+      "meaning": "to be forced onto the defensive",
+      "level": 5.0,
+      "example": "Nach dem Gegentor [geriet] die Mannschaft [in die Defensive].",
+      "example_en": "After conceding a goal, the team was forced onto the defensive."
+    },
+    {
+      "phrase": "zum Gegenangriff {über}gehen",
+      "meaning": "to launch a counterattack",
+      "level": 5.0,
+      "example": "Nach einer kurzen Pause [gingen] sie [zum Gegenangriff] [{über}].",
+      "example_en": "After a short pause they launched a counterattack."
+    },
+    {
+      "phrase": "{zurück}schlagen",
+      "meaning": "to strike back, to hit back",
+      "level": 4.5,
+      "example": "Nach dem ersten Angriff [schlug] die Armee sofort [{zurück}].",
+      "example_en": "After the first attack the army struck back at once."
+    },
+    {
+      "phrase": "die Oberhand gewinnen",
+      "meaning": "to gain the upper hand",
+      "level": 5.0,
+      "example": "Am Ende [gewann] die erfahrenere Spielerin [die Oberhand].",
+      "example_en": "In the end the more experienced player gained the upper hand."
+    },
+    {
+      "phrase": "der Hinterhalt",
+      "meaning": "ambush",
+      "level": 5.0,
+      "example": "Die Reisenden gerieten in einen [Hinterhalt].",
+      "example_en": "The travellers ran into an ambush."
+    },
+    {
+      "phrase": "jemandem in den Rücken fallen",
+      "meaning": "to stab someone in the back",
+      "literal": "to fall into someone's back",
+      "level": 5.0,
+      "example": "Ausgerechnet sein bester Freund [fiel] ihm [in den Rücken].",
+      "example_en": "Of all people, his best friend stabbed him in the back."
+    },
+    {
+      "phrase": "überrumpeln",
+      "meaning": "to take by surprise, to catch off guard",
+      "level": 5.5,
+      "example": "Mit diesem Trick [überrumpelte] sie ihren Gegner.",
+      "example_en": "With this trick she caught her opponent off guard."
+    },
+    {
+      "phrase": "die Übermacht",
+      "meaning": "superior force, overwhelming numbers",
+      "level": 5.5,
+      "example": "Gegen diese [Übermacht] hatten wir keine Chance.",
+      "example_en": "We stood no chance against such overwhelming numbers."
+    },
+    {
+      "phrase": "die Bedrohung",
+      "meaning": "threat",
+      "level": 4.5,
+      "example": "Der Sturm ist eine ernste [Bedrohung] für die Küste.",
+      "example_en": "The storm is a serious threat to the coast."
+    },
+    {
+      "phrase": "die Wucht",
+      "meaning": "force, impact, momentum",
+      "level": 5.0,
+      "example": "Mit voller [Wucht] prallte der Ball gegen die Latte.",
+      "example_en": "The ball hit the crossbar with full force."
+    },
+    {
+      "phrase": "die Druckwelle",
+      "meaning": "shock wave, blast wave",
+      "level": 5.0,
+      "example": "Die [Druckwelle] der Explosion ließ die Fenster klirren.",
+      "example_en": "The blast wave from the explosion made the windows rattle."
+    },
+    {
+      "phrase": "schleudern",
+      "meaning": "to hurl, to fling",
+      "level": 5.0,
+      "example": "Die Explosion [schleuderte] ihn zu Boden.",
+      "example_en": "The explosion hurled him to the ground."
+    },
+    {
+      "phrase": "zerschmettern",
+      "meaning": "to smash, to shatter",
+      "level": 5.0,
+      "example": "Der Hammer [zerschmetterte] die Glasscheibe.",
+      "example_en": "The hammer smashed the pane of glass."
+    },
+    {
+      "phrase": "zersplittern",
+      "meaning": "to shatter, to splinter",
+      "level": 5.0,
+      "example": "Das Glas [zersplitterte] in tausend Stücke.",
+      "example_en": "The glass shattered into a thousand pieces."
+    },
+    {
+      "phrase": "etwas in Schutt und Asche legen",
+      "meaning": "to reduce something to rubble",
+      "literal": "to lay something in rubble and ash",
+      "level": 5.5,
+      "example": "Das Erdbeben [legte] die Altstadt [in Schutt und Asche].",
+      "example_en": "The earthquake reduced the old town to rubble."
+    },
+    {
+      "phrase": "entfesseln",
+      "meaning": "to unleash",
+      "level": 5.5,
+      "example": "Der Sturm [entfesselte] gewaltige Kräfte.",
+      "example_en": "The storm unleashed tremendous forces."
+    },
+    {
+      "phrase": "jemanden außer Gefecht setzen",
+      "meaning": "to put someone out of action",
+      "literal": "to set someone outside the battle",
+      "level": 5.0,
+      "example": "Ein einziger Treffer [setzte] den Roboter [außer Gefecht].",
+      "example_en": "A single hit put the robot out of action."
+    },
+    {
+      "phrase": "etwas {lahm}legen",
+      "meaning": "to paralyse, to bring to a standstill",
+      "literal": "to lay something lame",
+      "level": 5.0,
+      "example": "Der Hackerangriff [legte] das ganze Netzwerk [{lahm}].",
+      "example_en": "The hacker attack brought the whole network to a standstill."
+    },
+    {
+      "phrase": "etwas {zunichte}machen",
+      "meaning": "to ruin, to wreck (plans, hopes)",
+      "literal": "to make something into nothing",
+      "level": 5.5,
+      "example": "Der Regen [machte] unsere Pläne [{zunichte}].",
+      "example_en": "The rain ruined our plans."
+    },
+    {
+      "phrase": "verwunden",
+      "meaning": "to wound",
+      "level": 4.5,
+      "example": "Der Ritter wurde am Arm [verwundet].",
+      "example_en": "The knight was wounded in the arm."
+    },
+    {
+      "phrase": "besiegen",
+      "meaning": "to defeat, to beat",
+      "level": 4.0,
+      "example": "Unsere Mannschaft hat den Titelverteidiger [besiegt].",
+      "example_en": "Our team has beaten the defending champions."
+    },
+    {
+      "phrase": "bezwingen",
+      "meaning": "to conquer, to overcome",
+      "level": 5.0,
+      "example": "Sie [bezwang] als Erste den gefährlichen Gipfel.",
+      "example_en": "She was the first to conquer the dangerous summit."
+    },
+    {
+      "phrase": "sich ergeben",
+      "meaning": "to surrender",
+      "level": 4.5,
+      "example": "Nach drei Tagen [ergaben sich] die Angreifer.",
+      "example_en": "After three days the attackers surrendered."
+    },
+    {
+      "phrase": "der Rückzug",
+      "meaning": "retreat, withdrawal",
+      "level": 4.5,
+      "example": "Der Kommandant befahl den [Rückzug].",
+      "example_en": "The commander ordered the retreat."
+    },
+    {
+      "phrase": "steuern",
+      "meaning": "to pilot, to steer, to control",
+      "level": 4.0,
+      "example": "Nur sie kann diesen riesigen Roboter [steuern].",
+      "example_en": "Only she can pilot this giant robot."
+    },
+    {
+      "phrase": "einsatzbereit",
+      "meaning": "ready for action, operational",
+      "level": 5.0,
+      "example": "In fünf Minuten ist die Maschine [einsatzbereit].",
+      "example_en": "The machine will be ready for action in five minutes."
+    },
+    {
+      "phrase": "der Ernstfall",
+      "meaning": "emergency, the real thing",
+      "literal": "the serious case",
+      "level": 5.0,
+      "example": "Für den [Ernstfall] üben wir einmal im Monat.",
+      "example_en": "We practise for a real emergency once a month."
+    }
+  ]
+}

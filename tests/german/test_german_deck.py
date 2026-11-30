@@ -16,7 +16,7 @@ from anki_german.analysis import (
 )
 from anki_german.config import IDIOMS_PATH, PRAELUDIUM_PATH
 from anki_german.deck import build_deck, select_cards
-from anki_german.phrases import load_phrases
+from anki_german.phrases import load_phrases, load_topic, topic_names
 from anki_german.sources import SentencePair, build_glossary, load_glossary
 
 
@@ -270,9 +270,11 @@ def test_phrase_lists_render_their_markup_and_include_the_requested_idioms():
     idiom_list = load_phrases(IDIOMS_PATH, "idiom")
     idioms = {r.target_lemma: r for r in idiom_list}
     novel = load_phrases(PRAELUDIUM_PATH, "praeludium")
+    topics = [load_topic(name)[1] for name in topic_names()]
 
     assert len(idioms) == len(idiom_list)
-    assert len({r.target_lemma for r in novel}) == len(novel)
+    for cards in [novel, *topics]:
+        assert len({r.target_lemma for r in cards}) == len(cards)
     assert {
         "Ich verstehe nur Bahnhof.",
         "Tomaten auf den Augen haben",
@@ -280,7 +282,7 @@ def test_phrase_lists_render_their_markup_and_include_the_requested_idioms():
         "jemandem einen Bären aufbinden",
         "Da wird ja der Hund in der Pfanne verrückt!",
     } <= set(idioms)
-    for record in [*idioms.values(), *novel]:
+    for record in [*idioms.values(), *novel, *(r for cards in topics for r in cards)]:
         assert not re.search(r"[\[\]{}]", record.german + record.html + record.target_display)
         assert '<b class="target">' in record.html
         assert 1.0 <= record.target_level <= 6.0
@@ -290,3 +292,26 @@ def test_phrase_lists_render_their_markup_and_include_the_requested_idioms():
     # "literal" is optional; without it the meaning stands alone.
     calm = next(r for r in novel if r.target_lemma == "allmählich")
     assert calm.target_display.endswith('<div class="gloss">gradually; slowly but surely</div>')
+
+
+def test_topic_command_writes_its_own_deck(tmp_path, monkeypatch):
+    from typer.testing import CliRunner
+
+    from anki_german import cli
+    from anki_german.config import DECK_ID
+
+    monkeypatch.setattr(cli, "DECKS_DIR", tmp_path)
+    result = CliRunner().invoke(cli.app, ["topic", "kampf"])
+
+    assert result.exit_code == 0, result.output
+    path = tmp_path / "german_kampf.apkg"
+    with zipfile.ZipFile(path) as apkg:
+        apkg.extract("collection.anki2", tmp_path)
+    db = sqlite3.connect(tmp_path / "collection.anki2")
+    decks = json.loads(db.execute("select decks from col").fetchone()[0])
+    tags = {row[0] for row in db.execute("select tags from notes")}
+    db.close()
+    # A separate deck, so importing it never mixes topic cards into German::Tatoeba.
+    topic = next(d for d in decks.values() if d["name"] == "German::Kampf & Abwehr")
+    assert topic["id"] != DECK_ID
+    assert all("source::topic-kampf" in t.split() for t in tags)
