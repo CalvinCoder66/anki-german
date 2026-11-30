@@ -541,6 +541,251 @@
       "level": 5.0,
       "example": "Für den [Ernstfall] üben wir einmal im Monat.",
       "example_en": "We practise for a real emergency once a month."
+    },
+    {
+      "phrase": "jemanden in die Zange nehmen",
+      "meaning": "to catch someone in a pincer movement; (fig.) to put the squeeze on someone",
+      "literal": "to take someone into the pliers",
+      "level": 5.0,
+      "example": "Die beiden Einheiten [nahmen] den Feind [in die Zange].",
+      "example_en": "The two units caught the enemy in a pincer movement."
+    },
+    {
+      "phrase": "die Zangenbewegung",
+      "meaning": "pincer movement",
+      "level": 5.5,
+      "example": "Mit einer [Zangenbewegung] schnitten sie dem Gegner den Weg ab.",
+      "example_en": "With a pincer movement they cut off the enemy's route."
+    },
+    {
+      "phrase": "die Flanke",
+      "meaning": "flank, side",
+      "level": 5.0,
+      "example": "Die linke [Flanke] der Armee war kaum geschützt.",
+      "example_en": "The army's left flank was barely protected."
+    },
+    {
+      "phrase": "jemandem in die Flanke fallen",
+      "meaning": "to attack someone's flank",
+      "literal": "to fall into someone's flank",
+      "level": 5.5,
+      "example": "Die Reiter [fielen] dem Feind [in die Flanke].",
+      "example_en": "The cavalry attacked the enemy's flank."
+    },
+    {
+      "phrase": "umgehen",
+      "meaning": "(inseparable) to bypass, to outflank; (separable, mit) to deal with",
+      "level": 5.0,
+      "example": "Die Panzer [umgingen] die Stellung im Norden.",
+      "example_en": "The tanks bypassed the position to the north."
+    },
+    {
+      "phrase": "die Speerspitze",
+      "meaning": "spearhead",
+      "literal": "the tip of the spear",
+      "level": 5.0,
+      "example": "Die Panzerdivision bildete die [Speerspitze] des Angriffs.",
+      "example_en": "The armoured division formed the spearhead of the attack."
+    },
+    {
+      "phrase": "hinhaltender Widerstand",
+      "meaning": "delaying resistance, delaying action",
+      "literal": "stalling resistance",
+      "level": 5.5,
+      "example": "Die Nachhut leistete [hinhaltenden Widerstand], damit die anderen entkommen konnten.",
+      "example_en": "The rearguard fought a delaying action so the others could get away."
+    },
+    {
+      "phrase": "Zeit gewinnen",
+      "meaning": "to buy time, to gain time",
+      "level": 4.0,
+      "example": "Mit dem Manöver wollten sie nur [Zeit gewinnen].",
+      "example_en": "With the manoeuvre they only wanted to buy time."
+    },
+    {
+      "phrase": "die Nachhut",
+      "meaning": "rearguard",
+      "level": 5.5,
+      "example": "Die [Nachhut] sicherte den Rückzug der Truppen.",
+      "example_en": "The rearguard covered the troops' retreat."
+    },
+    {
+      "phrase": "die Vorhut",
+      "meaning": "vanguard, advance guard",
+      "level": 5.5,
+      "example": "Die [Vorhut] erreichte das Tal als Erste.",
+      "example_en": "The vanguard reached the valley first."
+    },
+    {
+      "phrase": "durchbrechen",
+      "meaning": "(inseparable) to break through",
+      "level": 5.0,
+      "example": "Die Truppen [durchbrachen] die feindlichen Linien.",
+      "example_en": "The troops broke through the enemy lines."
+    },
+    {
+      "phrase": "die Front",
+      "meaning": "front (line)",
+      "level": 4.0,
+      "example": "An der [Front] blieb es in der Nacht ruhig.",
+      "example_en": "It stayed quiet at the front during the night."
+    },
+    {
+      "phrase": "der Überraschungsangriff",
+      "meaning": "surprise attack",
+      "level": 4.5,
+      "example": "Der [Überraschungsangriff] kam im Morgengrauen.",
+      "example_en": "The surprise attack came at dawn."
+    },
+    {
+      "phrase": "das Ablenkungsmanöver",
+      "meaning": "diversion, diversionary tactic",
+      "level": 5.0,
+      "example": "Der Angriff im Süden war nur ein [Ablenkungsmanöver].",
+      "example_en": "The attack in the south was only a diversion."
+    },
+    {
+      "phrase": "die Aufklärung",
+      "meaning": "reconnaissance; (also) clarification, education",
+      "level": 5.0,
+      "example": "Die [Aufklärung] meldete feindliche Panzer im Wald.",
+      "example_en": "Reconnaissance reported enemy tanks in the forest."
+    },
+    {
+      "phrase": "etwas {aus}kundschaften",
+      "meaning": "to scout, to reconnoitre",
+      "level": 5.0,
+      "example": "Zwei Späher sollten das Gelände [{aus}kundschaften].",
+      "example_en": "Two scouts were to reconnoitre the terrain."
+    },
+    {
+      "phrase": "{ein}kesseln",
+      "meaning": "to encircle, to surround",
+      "literal": "to put into a cauldron",
+      "level": 5.5,
+      "example": "Die Armee wurde im Tal [{ein}gekesselt].",
+      "example_en": "The army was encircled in the valley."
+    },
+    {
+      "phrase": "sich {ein}graben",
+      "meaning": "to dig in",
+      "level": 5.0,
+      "example": "Die Soldaten [gruben sich] am Waldrand [{ein}].",
+      "example_en": "The soldiers dug in at the edge of the forest."
+    },
+    {
+      "phrase": "der Stellungskrieg",
+      "meaning": "trench warfare, war of position",
+      "level": 5.5,
+      "example": "Der Krieg erstarrte bald zu einem [Stellungskrieg].",
+      "example_en": "The war soon froze into trench warfare."
+    },
+    {
+      "phrase": "der Schützengraben",
+      "meaning": "trench",
+      "level": 5.0,
+      "example": "Die Soldaten verbrachten Wochen im [Schützengraben].",
+      "example_en": "The soldiers spent weeks in the trench."
+    },
+    {
+      "phrase": "unterminieren",
+      "meaning": "to undermine (a wall, by tunnelling; fig. authority, trust)",
+      "level": 5.5,
+      "example": "Die Pioniere [unterminierten] die Festungsmauer.",
+      "example_en": "The sappers undermined the fortress wall."
+    },
+    {
+      "phrase": "untergraben",
+      "meaning": "(inseparable) to undermine, to erode (trust, authority)",
+      "level": 5.0,
+      "example": "Ständige Lügen [untergraben] das Vertrauen.",
+      "example_en": "Constant lies undermine trust."
+    },
+    {
+      "phrase": "die Mine",
+      "meaning": "(land or sea) mine; (pencil) lead",
+      "level": 4.5,
+      "example": "Das Fahrzeug fuhr auf eine [Mine].",
+      "example_en": "The vehicle drove over a mine."
+    },
+    {
+      "phrase": "die Belagerung",
+      "meaning": "siege",
+      "level": 5.0,
+      "example": "Die [Belagerung] der Stadt dauerte ein ganzes Jahr.",
+      "example_en": "The siege of the city lasted a whole year."
+    },
+    {
+      "phrase": "der Nachschub",
+      "meaning": "supplies, supply line",
+      "level": 5.0,
+      "example": "Ohne [Nachschub] konnte die Armee nicht weiterkämpfen.",
+      "example_en": "Without supplies the army couldn't keep fighting."
+    },
+    {
+      "phrase": "jemandem den Nachschub {ab}schneiden",
+      "meaning": "to cut off someone's supplies",
+      "level": 5.5,
+      "example": "Der Feind [schnitt] der Stadt [den Nachschub] [{ab}].",
+      "example_en": "The enemy cut off the city's supplies."
+    },
+    {
+      "phrase": "die Verstärkung",
+      "meaning": "reinforcements; reinforcement",
+      "level": 4.5,
+      "example": "Endlich traf die [Verstärkung] ein.",
+      "example_en": "Reinforcements finally arrived."
+    },
+    {
+      "phrase": "der Stützpunkt",
+      "meaning": "base",
+      "literal": "support point",
+      "level": 5.0,
+      "example": "Der Hubschrauber kehrte zum [Stützpunkt] zurück.",
+      "example_en": "The helicopter returned to base."
+    },
+    {
+      "phrase": "der Panzer",
+      "meaning": "tank; armour; (turtle) shell",
+      "level": 4.0,
+      "example": "Ein [Panzer] rollte langsam über die Brücke.",
+      "example_en": "A tank rolled slowly over the bridge."
+    },
+    {
+      "phrase": "die Verluste",
+      "meaning": "losses, casualties",
+      "level": 4.5,
+      "example": "Die Armee erlitt schwere [Verluste].",
+      "example_en": "The army suffered heavy losses."
+    },
+    {
+      "phrase": "der Waffenstillstand",
+      "meaning": "ceasefire, armistice",
+      "level": 5.0,
+      "example": "Beide Seiten einigten sich auf einen [Waffenstillstand].",
+      "example_en": "Both sides agreed on a ceasefire."
+    },
+    {
+      "phrase": "das Giftgas",
+      "meaning": "poison gas",
+      "level": 5.0,
+      "example": "Im Ersten Weltkrieg wurde [Giftgas] eingesetzt.",
+      "example_en": "Poison gas was used in the First World War."
+    },
+    {
+      "phrase": "die Gasmaske",
+      "meaning": "gas mask",
+      "level": 4.5,
+      "example": "Setzt sofort eure [Gasmasken] auf!",
+      "example_en": "Put your gas masks on at once!"
+    },
+    {
+      "phrase": "die Nebelgranate",
+      "meaning": "smoke grenade",
+      "literal": "fog grenade",
+      "level": 5.0,
+      "example": "Eine [Nebelgranate] nahm dem Gegner die Sicht.",
+      "example_en": "A smoke grenade blocked the enemy's view."
     }
   ]
 }
