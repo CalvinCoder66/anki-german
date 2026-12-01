@@ -122,7 +122,7 @@ def _fields(record: SentenceRecord, glosses: Mapping[str, str]) -> list[str]:
         f'<a href="https://tatoeba.org/de/sentences/show/{record.id}">Tatoeba #{record.id}</a>'
         " · CC BY 2.0 FR"
         if record.source == "tatoeba"
-        else PHRASE_SOURCES[record.source]
+        else PHRASE_SOURCES.get(record.source, "Themenwortschatz · eigener Beispielsatz")
     )
     return [
         record.target_lemma,
@@ -147,10 +147,13 @@ def build_deck(
     cards: list[SentenceRecord],
     output: Path = DECK_OUTPUT_PATH,
     glosses: Mapping[str, str] | None = None,
+    *,
+    deck_id: int = DECK_ID,
+    deck_name: str = DECK_NAME,
 ) -> Path:
     """Write the APKG. New cards keep the given order; each word's note keeps its GUID."""
     model = _model()
-    deck = genanki.Deck(DECK_ID, DECK_NAME)
+    deck = genanki.Deck(deck_id, deck_name)
     for position, record in enumerate(cards):
         deck.add_note(
             genanki.Note(

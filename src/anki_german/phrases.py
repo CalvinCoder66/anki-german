@@ -1,9 +1,10 @@
-"""Hand-written phrase lists (idioms, novel vocabulary), turned into the same
-records as Tatoeba sentences.
+"""Hand-written phrase lists (idioms, novel vocabulary, topic decks), turned
+into the same records as Tatoeba sentences.
 
 In ``example`` and ``phrase``, ``[...]`` marks the target words and ``{...}`` a
 separable-verb particle, so cards highlight them like Tatoeba targets.
-``literal`` is optional.
+``literal`` is optional. A topic file in ``data/source/topics/`` wraps such a
+list as ``{"deck": "<deck title>", "phrases": [...]}`` and builds its own deck.
 """
 
 from __future__ import annotations
@@ -14,6 +15,7 @@ import re
 from pathlib import Path
 
 from .analysis import SentenceRecord
+from .config import TOPICS_DIR
 
 _MARKUP = re.compile(r"[\[\]{}]")
 
@@ -29,8 +31,22 @@ def _plain(text: str) -> str:
 
 
 def load_phrases(path: Path, source: str) -> list[SentenceRecord]:
+    return _records(json.loads(path.read_text(encoding="utf-8")), source)
+
+
+def topic_names() -> list[str]:
+    return sorted(path.stem for path in TOPICS_DIR.glob("*.json"))
+
+
+def load_topic(name: str) -> tuple[str, list[SentenceRecord]]:
+    """The topic's deck title and its cards, tagged ``source::topic-<name>``."""
+    data = json.loads((TOPICS_DIR / f"{name}.json").read_text(encoding="utf-8"))
+    return data["deck"], _records(data["phrases"], f"topic-{name}")
+
+
+def _records(items: list[dict], source: str) -> list[SentenceRecord]:
     records: list[SentenceRecord] = []
-    for index, item in enumerate(json.loads(path.read_text(encoding="utf-8"))):
+    for index, item in enumerate(items):
         separable = "{" in item["example"]
         literal = f" · lit. “{item['literal']}”" if item.get("literal") else ""
         gloss = html.escape(item["meaning"] + literal, quote=False)

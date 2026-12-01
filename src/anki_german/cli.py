@@ -9,9 +9,16 @@ from dataclasses import replace
 import typer
 
 from .analysis import LemmaLevels, SentenceRecord, analyze, level_label
-from .config import DECK_OUTPUT_PATH, IDIOMS_PATH, PRAELUDIUM_PATH, SENTENCES_PATH
+from .config import (
+    DECK_OUTPUT_PATH,
+    DECKS_DIR,
+    IDIOMS_PATH,
+    PRAELUDIUM_PATH,
+    SENTENCES_PATH,
+    topic_deck_id,
+)
 from .deck import build_deck, select_cards
-from .phrases import load_phrases
+from .phrases import load_phrases, load_topic, topic_names
 from .sources import (
     fetch_sources,
     load_corrections,
@@ -93,3 +100,25 @@ def build(
     if not dry_run:
         meanings = {**load_glossary().glosses, **fixes.meanings}
         typer.echo(f"Wrote {build_deck(cards, DECK_OUTPUT_PATH, meanings)}")
+
+
+@app.command()
+def topic(
+    name: str | None = typer.Argument(None, help="Topic file name, e.g. kampf."),
+) -> None:
+    """Write a separate deck for one topic (German::<title>); without NAME, list topics."""
+    names = topic_names()
+    if name is None:
+        for known in names:
+            title, cards = load_topic(known)
+            typer.echo(f"{known:<12} German::{title} ({len(cards)} cards)")
+        return
+    if name not in names:
+        raise typer.BadParameter(f"Unknown topic {name!r}; choose from: {', '.join(names)}")
+    title, cards = load_topic(name)
+    cards.sort(key=lambda r: (r.difficulty, r.target_lemma))
+    typer.echo(f"{len(cards)} cards for German::{title}")
+    typer.echo(_histogram(cards))
+    output = DECKS_DIR / f"german_{name}.apkg"
+    path = build_deck(cards, output, deck_id=topic_deck_id(name), deck_name=f"German::{title}")
+    typer.echo(f"Wrote {path}")

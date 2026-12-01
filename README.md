@@ -22,6 +22,8 @@ idioms.
 - Adds the everyday idioms in `data/source/german_idioms.json` and B2–C1
   vocabulary from *Frieren – Präludium* in `data/source/german_praeludium.json`
   (see [Hand-written phrases](#hand-written-phrases))
+- Builds separate topic decks, such as attack and defence or air-combat
+  vocabulary for mecha and fantasy scenes (see [Topic decks](#topic-decks))
 
 ## Start
 
@@ -120,6 +122,28 @@ separable particle:
   "example": "Jetzt [bindest] du mir aber [einen Bären] [{auf}]!",
   "example_en": "Now you're pulling my leg!"
 }
+```
+
+## Topic decks
+
+A topic deck collects vocabulary for one kind of scene and imports as its own
+deck next to `German::Tatoeba`, so you can study or pause it separately:
+
+```bash
+uv run anki-german topic          # list topics
+uv run anki-german topic kampf    # write data/build/decks/german_kampf.apkg
+```
+
+| Topic | Deck | Covers |
+| --- | --- | --- |
+| `kampf` | German::Kampf & Abwehr | attacking and defending, piercing, shells, bullets, cannons, swords, armour, resistance, spells, tactics (pincer, flank, delaying action, spearhead), siege and supply, undermining, gas and masks (B2–C1) |
+| `luftkampf` | German::Luftkampf | aircraft, missiles and bombs, heat-seeking and radar-guided weapons, guided munitions, radar and air defence, chaff and flares, dogfighting and manoeuvres (B2–C1) |
+
+To add a topic, create `data/source/topics/<name>.json` with a deck title and
+a phrase list in the same format as above:
+
+```json
+{"deck": "Reisen", "phrases": [{"phrase": "…", "meaning": "…", "level": 4.0, "example": "…", "example_en": "…"}]}
 ```
 
 ## How difficulty is graded
