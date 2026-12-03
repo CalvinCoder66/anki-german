@@ -23,7 +23,7 @@ def run_keywords(
     if not api_key:
         runtime.console.print(
             "[yellow]⚠[/yellow] GEMINI_API_KEY not set — skipping meaning fixing.\n"
-            "  Set it in .env or environment to enable."
+            "  Set it in the environment (docs/reference.md#environment-variables) to enable."
         )
         return runtime.note_store.load()
 
