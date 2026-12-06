@@ -14,8 +14,6 @@ from typing import Any
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
-from dotenv import load_dotenv
-
 from ..config import GENERATED_AUDIO_DIR
 from .errors import (
     TTSConfigurationError,
@@ -32,8 +30,6 @@ from .files import (
 from .provider import AudioGenerationProfile, ProviderCapabilities
 from .rate_limit import RateLimiter, SlidingWindowRateLimiter
 from .retry import RetryPolicy, synthesize_with_retry
-
-load_dotenv()
 
 # Repo-owned TTS defaults live here. They are not secrets and should only move
 # into environment variables when a user intentionally needs to override them.
@@ -292,7 +288,7 @@ class MiniMaxTTSProvider:
         api_key = os.getenv("MINIMAX_API_KEY", "").strip()
         if not api_key:
             raise TTSConfigurationError(
-                "MINIMAX_API_KEY not set. Copy .env.example to .env and add your MiniMax key."
+                "MINIMAX_API_KEY not set (docs/reference.md#environment-variables)."
             )
         payload = _build_request_payload(
             text=text,
@@ -375,7 +371,7 @@ class MiniMaxTTSProvider:
         api_key = os.getenv("MINIMAX_API_KEY", "").strip()
         if not api_key:
             raise TTSConfigurationError(
-                "MINIMAX_API_KEY not set. Copy .env.example to .env and add your MiniMax key."
+                "MINIMAX_API_KEY not set (docs/reference.md#environment-variables)."
             )
 
         request_payload = _build_request_payload(

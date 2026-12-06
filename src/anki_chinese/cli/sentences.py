@@ -250,7 +250,7 @@ def run_repair_confusers(
     if not api_key:
         runtime.console.print(
             "[red]✗[/red] GEMINI_API_KEY not set — cannot repair sentences.\n"
-            "  Set it in .env or environment, then re-run with --apply."
+            "  Set it in the environment (docs/reference.md#environment-variables), then re-run with --apply."
         )
         raise typer.Exit(1)
 
@@ -374,7 +374,7 @@ def run_sentences(
     if not api_key:
         runtime.console.print(
             "[yellow]⚠[/yellow] GEMINI_API_KEY not set — skipping sentence generation.\n"
-            "  Set it in .env or environment to enable."
+            "  Set it in the environment (docs/reference.md#environment-variables) to enable."
         )
         return runtime.note_store.load()
 
