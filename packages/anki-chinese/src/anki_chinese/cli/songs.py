@@ -41,8 +41,7 @@ from ..songs import (
     search_lyrics,
 )
 from .activate import run_activate_chars, run_activate_undo
-from .app import AppRuntime
-from .interaction import preview_unless_confirmed
+from .app import AppRuntime, preview_unless_confirmed
 
 
 class KnowledgeClient(Protocol):

@@ -40,7 +40,6 @@ def run_doctor(runtime: AppRuntime, *, check_anki: bool = False) -> None:
 
     plan = plan_sync(
         source_path=runtime.source_records_path,
-        enriched_path=runtime.enriched_path,
         generated_audio_dir=runtime.generated_audio_dir,
         audio_manifest_path=runtime.audio_manifest_path,
         deck_output_path=runtime.deck_output_dir / "chinese_rsh.apkg",
@@ -48,9 +47,7 @@ def run_doctor(runtime: AppRuntime, *, check_anki: bool = False) -> None:
     if plan.up_to_date:
         runtime.console.print("  Pipeline: [green]up to date[/green]")
     else:
-        runtime.console.print(
-            f"  Pipeline: init={plan.init_needed}, audio={plan.audio_needed}, build={plan.build_needed}"
-        )
+        runtime.console.print(f"  Pipeline: audio={plan.audio_needed}, build={plan.build_needed}")
 
 
 def register(app: typer.Typer, runtime: AppRuntime) -> None:

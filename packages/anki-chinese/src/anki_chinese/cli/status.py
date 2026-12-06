@@ -9,11 +9,11 @@ from .app import AppRuntime
 
 
 def run_status(runtime: AppRuntime) -> None:
-    if not runtime.enriched_path.exists():
-        runtime.console.print(f"[red]Enriched notes not found: {runtime.enriched_path}[/red]")
+    if not runtime.source_records_path.exists():
+        runtime.console.print(f"[red]Source notes not found: {runtime.source_records_path}[/red]")
         raise typer.Exit(1)
 
-    notes = runtime.load_notes(runtime.enriched_path)
+    notes = runtime.load_deck_notes()
     total = len(notes)
     table = Table(title=f"Deck status ({total} notes)")
     table.add_column("Field")

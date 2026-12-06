@@ -16,7 +16,7 @@ Card HTML/CSS templates live in `packages/anki-chinese/src/anki_chinese/cards/`.
 
 ## Audio
 
-MiniMax generates missing or stale Mandarin sentence clips (`cmn_sentence_*.mp3`). Existing single-character MP3s (`cmn_*.mp3`, `yue_*.mp3`) on disk are preserved during `init` and `build`.
+MiniMax generates missing or stale Mandarin sentence clips (`cmn_sentence_*.mp3`). Existing single-character MP3s (`cmn_*.mp3`, `yue_*.mp3`) on disk are preserved during `build`.
 
 ```bash
 sops exec-env secrets.sops.yaml uv run anki chinese audio

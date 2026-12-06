@@ -166,6 +166,31 @@ class CharacterSourceStore:
         os.replace(temporary_path, self.path)
 
 
+def load_deck_notes(source_path: Path, audio_dir: Path) -> list[CharacterNote]:
+    """Load canonical notes, lazily enrich missing readings, and attach valid on-disk audio tags."""
+    from ..audio.files import (
+        expected_cantonese_audio_tag,
+        expected_mandarin_audio_tag,
+        expected_sentence_audio_tag,
+        is_valid_audio_tag,
+    )
+
+    notes = CharacterSourceStore(source_path).load()
+    needs_enrich = [note for note in notes if not note.pinyin or not note.jyutping]
+    if needs_enrich:
+        from .enrich import enrich_notes
+
+        enrich_notes(needs_enrich)
+    for note in notes:
+        for attr, tag in (
+            ("mandarin_audio", expected_mandarin_audio_tag(note)),
+            ("cantonese_audio", expected_cantonese_audio_tag(note)),
+            ("sentence_audio", expected_sentence_audio_tag(note)),
+        ):
+            setattr(note, attr, tag if tag and is_valid_audio_tag(tag, audio_dir) else "")
+    return notes
+
+
 def update_source_record(
     path: Path,
     hanzi: str,

@@ -21,7 +21,6 @@ GENERATED_AUDIO_DIR = BUILD_AUDIO_DIR / "generated"
 DECK_OUTPUT_DIR = BUILD_DATA_DIR / "decks"
 
 CANONICAL_SOURCE_PATH = SOURCE_DATA_DIR / "characters.json"
-ENRICHED_PATH = STATE_DATA_DIR / "enriched.json"
 AUDIO_MANIFEST_PATH = STATE_DATA_DIR / "audio_manifest.json"
 SONG_LYRICS_DIR = SONG_DATA_DIR / "lyrics"
 CEDICT_PATH = REFERENCE_DATA_DIR / "cedict_1_0_ts_utf-8_mdbg.txt"

@@ -158,7 +158,6 @@ def runtime_factory(tmp_path: Path):
         base = build_runtime()
         defaults = {
             "source_records_path": tmp_path / "characters.json",
-            "enriched_path": tmp_path / "enriched.json",
             "generated_audio_dir": tmp_path / "audio",
             "audio_manifest_path": tmp_path / "audio_manifest.json",
             "deck_output_dir": tmp_path / "decks",
@@ -169,13 +168,10 @@ def runtime_factory(tmp_path: Path):
         defaults.update(overrides)
         return AppRuntime(
             source_records_path=defaults["source_records_path"],
-            enriched_path=defaults["enriched_path"],
             generated_audio_dir=defaults["generated_audio_dir"],
             audio_manifest_path=defaults["audio_manifest_path"],
             deck_output_dir=defaults["deck_output_dir"],
             song_lyrics_dir=defaults["song_lyrics_dir"],
-            load_notes=base.load_notes,
-            save_notes=base.save_notes,
             enrich_notes=base.enrich_notes,
             build_deck=base.build_deck,
             build_tts_client=base.build_tts_client,
