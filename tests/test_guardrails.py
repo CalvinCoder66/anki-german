@@ -243,3 +243,13 @@ def test_markdown_links_resolve() -> None:
             if not (root / path_part).exists():
                 missing_paths.append(f"{md.relative_to(root)} -> `{token}`")
     assert not missing_paths, f"Missing backticked repo paths: {missing_paths}"
+
+    inline_html_re = re.compile(r"<(?:svg|style)\b", re.IGNORECASE)
+    inline_offenders = [
+        str(md.relative_to(root))
+        for md in md_files
+        if inline_html_re.search(md.read_text(encoding="utf-8"))
+    ]
+    assert not inline_offenders, (
+        f"Move inline <svg>/<style> to standalone .svg files for GitHub rendering: {inline_offenders}"
+    )
