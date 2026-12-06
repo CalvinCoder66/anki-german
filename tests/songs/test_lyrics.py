@@ -72,7 +72,7 @@ def test_parse_lyric_file_reads_frontmatter_and_characters(tmp_path: Path) -> No
 
 def test_audited_lyric_files_no_longer_use_traditional_particle_form() -> None:
     root = Path(__file__).resolve().parents[2]
-    lyrics_dir = root / "data" / "songs" / "lyrics"
+    lyrics_dir = root / "data" / "chinese" / "songs" / "lyrics"
     songs_by_title = {parse_lyric_file(path).title: path for path in lyrics_dir.glob("*.md")}
     audited_titles = [
         "学猫叫",

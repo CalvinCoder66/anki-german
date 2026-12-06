@@ -1,0 +1,23 @@
+[project]
+name = "anki-core"
+version = "0.1.0"
+description = "Shared Anki sync, activation, MiniMax TTS, and CLI helpers"
+requires-python = ">=3.13"
+dependencies = [
+    "anki>=25.2.0",
+    "genanki>=0.13.0",
+    "httpx>=0.28.0",
+    "typer>=0.15.0",
+    "rich>=13.0.0",
+]
+
+[project.scripts]
+anki = "anki_core.cli:main"
+check = "anki_core.check:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/anki_core"]

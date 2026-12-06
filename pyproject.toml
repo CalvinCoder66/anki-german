@@ -1,69 +1,65 @@
 [project]
-name = "anki-chinese"
+name = "anki-decks"
 version = "0.1.0"
-description = "Generate Anki decks for learning Mandarin/Cantonese Chinese with Heisig RSH method"
+description = "Anki language decks and study tools (Chinese and German)"
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
-    "genanki>=0.13.0",
-    "pypinyin>=0.53.0",
-    "pycantonese>=5.0.0",
-    "tojyutping>=0.3.0",
-    "typer>=0.15.0",
-    "rich>=13.0.0",
-    "google-auth>=2.0.0",
-    "google-genai>=1.68.0",
-    "jieba>=0.42.1",
-    "zstandard>=0.23.0",
-    "textual>=8.2.7",
-    "wordfreq>=3.1.1",
-    "pystray>=0.19.5",
-    "pillow>=13.0.0",
+    "anki-core",
+    "anki-chinese",
+    "anki-german",
 ]
 
-[project.scripts]
-anki-chinese = "anki_chinese.entry:main"
+[tool.uv.workspace]
+members = ["packages/*"]
 
-[build-system]
-requires = ["hatchling"]
-build-backend = "hatchling.build"
-
-[tool.hatch.build.targets.wheel]
-packages = ["src/anki_chinese"]
-
-[tool.ty.src]
-include = ["src"]
-
-[tool.pytest.ini_options]
-testpaths = ["tests"]
+[tool.uv.sources]
+anki-core = { workspace = true }
+anki-chinese = { workspace = true }
+anki-german = { workspace = true }
+de-core-news-sm = { url = "https://github.com/explosion/spacy-models/releases/download/de_core_news_sm-3.8.0/de_core_news_sm-3.8.0-py3-none-any.whl" }
 
 [dependency-groups]
 dev = [
-    "opencc-python-reimplemented>=0.1.7",
     "pytest>=9.0.2",
     "ruff>=0.11.0",
     "ty>=0.0.95",
 ]
 
+[tool.ty.src]
+include = [
+    "packages/anki-core/src",
+    "packages/anki-chinese/src",
+    "packages/anki-german/src",
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
 [tool.ruff]
 target-version = "py313"
 line-length = 100
-src = ["src", "tests"]
+src = [
+    "packages/anki-core/src",
+    "packages/anki-chinese/src",
+    "packages/anki-german/src",
+    "tests",
+]
 
 [tool.ruff.lint]
 select = [
-    "E",    # pycodestyle errors
-    "F",    # pyflakes
-    "I",    # isort
-    "UP",   # pyupgrade
-    "B",    # flake8-bugbear
-    "SIM",  # flake8-simplify
+    "E",
+    "F",
+    "I",
+    "UP",
+    "B",
+    "SIM",
 ]
 ignore = [
-    "E501",   # line too long (handled by formatter)
-    "SIM108", # use ternary (often less readable)
-    "B008",   # function-call-in-default-argument (standard typer pattern)
+    "E501",
+    "SIM108",
+    "B008",
 ]
 
 [tool.ruff.lint.isort]
-known-first-party = ["anki_chinese"]
+known-first-party = ["anki_core", "anki_chinese", "anki_german"]

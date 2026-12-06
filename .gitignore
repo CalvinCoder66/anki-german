@@ -12,16 +12,10 @@ wheels/
 # Local configuration
 .env
 
-# Generated runtime artifacts
-data/build/
-
-# Derived state
-data/state/enriched.json
-data/state/pipeline.json
-data/state/audio_manifest.json
-data/state/character_frequency.json
-data/state/tutor_known.json
-data/state/tutor_log.jsonl
-data/state/tutor_chat/
-
-google-service-account.json
+# Generated runtime artifacts & derived state
+data/cache/
+data/chinese/build/
+data/chinese/state/
+data/german/build/
+data/german/state/
+data/german/reference/

@@ -3,11 +3,10 @@ import json
 
 import pytest
 
-from anki_chinese.audio import minimax as tts
-from anki_chinese.audio.errors import TTSError
-from anki_chinese.audio.rate_limit import NoOpRateLimiter
 from anki_chinese.tutor import KnownCharacters
 from anki_chinese.tutor.chat import lines_to_voice, system_prompt
+from anki_core import minimax as tts
+from anki_core.minimax import TTSError
 
 
 def test_lines_to_voice_waits_for_a_complete_first_line() -> None:
@@ -48,10 +47,10 @@ def _sse(*events: dict) -> _Response:
     return _Response(b"".join(b"data: " + json.dumps(e).encode() + b"\n\n" for e in events))
 
 
-def _provider(monkeypatch, response: _Response) -> tts.MiniMaxTTSProvider:
+def _provider(monkeypatch, response: _Response) -> tts.MiniMaxClient:
     monkeypatch.setenv("MINIMAX_API_KEY", "test-key")
     monkeypatch.setattr(tts, "urlopen", lambda request, timeout: response)
-    return tts.MiniMaxTTSProvider(rate_limiter=NoOpRateLimiter())
+    return tts.MiniMaxClient()
 
 
 def test_stream_plain_mandarin_yields_only_new_chunks(monkeypatch) -> None:

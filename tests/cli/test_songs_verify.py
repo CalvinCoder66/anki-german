@@ -177,6 +177,7 @@ def test_verify_online_detects_missing_chars(runtime_factory) -> None:
     )
 
     with (
+        patch("time.sleep"),
         patch("anki_chinese.cli.songs.search_lyrics", return_value=mock_results),
         patch("anki_chinese.cli.songs.fetch_lyrics_by_id", return_value=mock_fetched),
     ):
@@ -202,6 +203,7 @@ def test_verify_online_passes_when_lyrics_match(runtime_factory) -> None:
     )
 
     with (
+        patch("time.sleep"),
         patch("anki_chinese.cli.songs.search_lyrics", return_value=mock_results),
         patch("anki_chinese.cli.songs.fetch_lyrics_by_id", return_value=mock_fetched),
     ):

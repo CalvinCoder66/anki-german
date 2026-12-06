@@ -40,7 +40,7 @@ AnkiConnect, while lyric fetching is a separate network action.
 
 ## Applying the policy
 
-Inspect `src/anki_chinese/songs/lyrics.py` and `tests/songs/test_lyrics.py`:
+Inspect `packages/anki-chinese/src/anki_chinese/songs/lyrics.py` and `tests/songs/test_lyrics.py`:
 normalization currently uses neighboring-character rules, not a complete script
 converter. The loader does not consume normalization sidecars. Do not relax the
 policy to match implementation limitations.
@@ -54,4 +54,4 @@ Encode changes in supported lyric content or implemented rules, with regression
 cases covering both conversion and preservation; run `songs verify` for changed
 lyrics. Runtime normalization/planning must not call LLMs, translation services,
 OpenCC, or pypinyin guesses. Keep the work within the requested scope and use the
-[maintenance loop](../../CONTRIBUTING.md#maintaining-docs-and-skills) for guidance friction.
+[maintenance loop](../../AGENTS.md) for guidance friction.

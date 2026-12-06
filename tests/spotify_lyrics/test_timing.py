@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from anki_chinese.spotify_lyrics.timing import align, find_song, parse_yrc, song_timing
+from anki_chinese.spotify.timing import align, find_song, parse_yrc, song_timing
 
 YRC = "\n".join(
     [
@@ -94,7 +94,7 @@ def test_find_song_retries_with_the_artist_when_the_title_alone_finds_nothing() 
 
 
 def test_timing_is_looked_up_once_per_song(tmp_path, monkeypatch) -> None:
-    from anki_chinese.spotify_lyrics import timing
+    from anki_chinese.spotify import timing
 
     calls: list[str] = []
 

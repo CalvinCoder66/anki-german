@@ -1,0 +1,108 @@
+.card {
+  font-family: -apple-system, "Segoe UI", Roboto, sans-serif;
+  font-size: 22px;
+  line-height: 1.5;
+  text-align: center;
+  color: #1f2328;
+  background: #ffffff;
+  padding: 24px 16px;
+}
+
+.sentence {
+  font-size: 28px;
+}
+
+.target {
+  color: #0b6bcb;
+}
+
+/* Separable-verb particle: its own colour and underline, so a split pair stands out. */
+.sep {
+  color: #c2410c;
+  text-decoration: underline 3px;
+  text-underline-offset: 5px;
+}
+
+.english {
+  margin-top: 8px;
+}
+
+.key {
+  margin-top: 16px;
+  font-size: 26px;
+  font-weight: 600;
+}
+
+.badge {
+  font-size: 13px;
+  font-weight: 500;
+  vertical-align: middle;
+  padding: 2px 8px;
+  border-radius: 999px;
+  color: #c2410c;
+  border: 1px solid #c2410c;
+}
+
+.gloss {
+  margin-top: 4px;
+  font-size: 16px;
+  font-weight: 400;
+  color: #59636e;
+}
+
+/* Long meanings stop after a few words; the highlighted "…" expands them. */
+.more {
+  margin-left: 2px;
+  padding: 0 6px;
+  border-radius: 6px;
+  font-weight: 700;
+  color: #0b6bcb;
+  background: rgba(11, 107, 203, 0.12);
+  cursor: pointer;
+}
+
+.rest {
+  display: none;
+}
+
+.meta {
+  margin-top: 8px;
+  font-size: 15px;
+  color: #59636e;
+}
+
+.source {
+  margin-top: 20px;
+  font-size: 12px;
+}
+
+.source a {
+  color: #59636e;
+}
+
+.nightMode .card,
+.card.nightMode {
+  color: #e6edf3;
+  background: #1f2328;
+}
+
+.nightMode .target,
+.nightMode .more {
+  color: #58a6ff;
+}
+
+.nightMode .more {
+  background: rgba(88, 166, 255, 0.16);
+}
+
+.nightMode .sep,
+.nightMode .badge {
+  color: #fb923c;
+  border-color: #fb923c;
+}
+
+.nightMode .gloss,
+.nightMode .meta,
+.nightMode .source a {
+  color: #9198a1;
+}

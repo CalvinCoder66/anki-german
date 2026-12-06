@@ -27,33 +27,16 @@ jobs:
           enable-cache: true
 
       - name: Install dependencies
-        run: uv sync --locked --group dev
+        run: uv sync --locked --all-packages --group dev
 
-      - name: Lint
-        run: uv run ruff check
-
-      - name: Format
-        run: uv run ruff format --check
-
-      - name: Type check
-        run: uv run ty check
-
-      - name: Run tests
-        run: uv run pytest
-
-      - name: Verify lyric files
-        run: uv run anki-chinese songs verify
-
-      - name: Verify CLI entrypoints
-        run: |
-          uv run anki-chinese --help
-          uv run python -m anki_chinese.cli --help
+      - name: Run Python checks
+        run: uv run check --python-only
 
   spotify-addon:
     runs-on: ubuntu-latest
     defaults:
       run:
-        working-directory: spotify_addon
+        working-directory: apps/spotify-addon
 
     steps:
       - name: Check out repository
