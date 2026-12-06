@@ -6,7 +6,7 @@ export const LINE_TEXT = ".lyrics-lyricsContent-text";
 
 export const OURS = ".sl-line, .sl-panel";
 
-export const HAN = /[㐀-鿿]/;
+export const HAN = /[\u3400-\u4DBF\u4E00-\u9FFF]/;
 
 export const toSimplified = OpenCC.Converter({ from: "tw", to: "cn" });
 

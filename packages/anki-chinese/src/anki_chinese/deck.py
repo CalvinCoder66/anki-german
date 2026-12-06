@@ -46,7 +46,7 @@ def _build_model() -> genanki.Model:
             {
                 "name": LISTENING_TEMPLATE,
                 "qfmt": _read_card_file("recall_front.html"),
-                "afmt": _read_card_file("recall_back.html") + tone_script + reading_script,
+                "afmt": _read_card_file("recognition_back.html") + tone_script + reading_script,
             },
         ],
         css=css,

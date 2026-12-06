@@ -46,9 +46,7 @@ def run_audio(
         )
         or (
             note.sentence
-            and not manifest.is_current(
-                sentence_audio_filename(note.hanzi, note.sentence), settings
-            )
+            and manifest.is_stale(sentence_audio_filename(note.hanzi, note.sentence), settings)
         )
     ]
     if limit is not None:
@@ -63,16 +61,18 @@ def run_audio(
 
     client = runtime.build_tts_client()
     generated = 0
-    for note in pending:
-        filename = sentence_audio_filename(note.hanzi, note.sentence)
-        output_path = runtime.generated_audio_dir / filename
-        client.synthesize_to_file(text=note.sentence, output_path=output_path, force=force)
-        note.sentence_audio = expected_sentence_audio_tag(note)
-        manifest.record(filename, client.settings)
-        generated += 1
-
-    runtime.save_notes(notes, runtime.enriched_path)
-    manifest.save()
+    try:
+        for note in pending:
+            filename = sentence_audio_filename(note.hanzi, note.sentence)
+            output_path = runtime.generated_audio_dir / filename
+            client.synthesize_to_file(text=note.sentence, output_path=output_path, force=True)
+            note.sentence_audio = expected_sentence_audio_tag(note)
+            manifest.record(filename, client.settings)
+            generated += 1
+    finally:
+        if generated > 0:
+            runtime.save_notes(notes, runtime.enriched_path)
+            manifest.save()
     runtime.console.print(f"[green]Generated {generated} sentence audio clip(s).[/green]")
     return generated
 

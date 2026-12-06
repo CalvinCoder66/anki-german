@@ -37,7 +37,6 @@ from . import (
 
 CHAT_DIR = STATE_DATA_DIR / "tutor_chat"
 MODELS = ("opus", "sonnet")
-# Thinking delays the first word by ~1.5 s and adds little to short chat replies.
 _REPLY_STALL_SECONDS = 90
 _SOUND_WAIT_SECONDS = 3
 
@@ -142,7 +141,7 @@ class Speaker:
                 continue
             try:
                 self._play(generation, text, on_event)
-            except Exception as error:  # noqa: BLE001 - a failed clip must not stop later ones
+            except Exception as error:
                 print(f"audio failed for {text}: {error}", flush=True)
                 on_event("sound_failed")
 
@@ -278,7 +277,9 @@ class ClaudeChat:
                     yield str(delta.get("text", ""))
             elif kind == "result":
                 self.in_turn = False
-                self.session_id = str(event.get("session_id") or self.session_id)
+                session_id = event.get("session_id")
+                if isinstance(session_id, str) and session_id:
+                    self.session_id = session_id
                 if event.get("is_error"):
                     raise RuntimeError(str(event.get("result") or "Claude returned an error"))
                 return

@@ -8,6 +8,7 @@ from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
 from anki_core.minimax import MiniMaxSettings
+from anki_core.paths import atomic_write_text
 
 from .files import expected_sentence_audio_tag, is_valid_audio_tag
 
@@ -54,16 +55,15 @@ class AudioManifest:
             "updated_at": datetime.now(UTC).isoformat(),
         }
 
-    def is_current(self, filename: str, settings: MiniMaxSettings) -> bool:
+    def is_stale(self, filename: str, settings: MiniMaxSettings) -> bool:
         entry = self._entries.get(filename)
         if not entry:
-            return True
-        return entry.get("profile_hash") == _profile_hash(settings.profile_dict())
+            return False
+        return entry.get("profile_hash") != _profile_hash(settings.profile_dict())
 
     def save(self) -> None:
-        self.path.parent.mkdir(parents=True, exist_ok=True)
         payload = {"version": 2, "entries": self._entries}
-        self.path.write_text(json.dumps(payload, ensure_ascii=False, indent=2), encoding="utf-8")
+        atomic_write_text(self.path, json.dumps(payload, ensure_ascii=False, indent=2))
 
 
 def inspect_sentence_audio(
@@ -87,6 +87,6 @@ def inspect_sentence_audio(
             missing += 1
             continue
         filename = tag[7:-1]
-        if not manifest.is_current(filename, active):
+        if manifest.is_stale(filename, active):
             stale += 1
     return SentenceAudioState(total_sentences=total, missing_count=missing, stale_count=stale)

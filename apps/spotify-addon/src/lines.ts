@@ -156,7 +156,9 @@ export function learnMessage(char: string, outcome: string): string {
 }
 
 export function syllables(word: WordInfo): string[] {
-	const han = [...word.text].filter((c) => /[㐀-鿿]/.test(c));
+	const han = [...word.text].filter((c) =>
+		/[\u3400-\u4DBF\u4E00-\u9FFF]/.test(c),
+	);
 	const split = word.pinyin.split(/\s+/).filter(Boolean);
 	if (split.length === han.length) return split;
 	return han.map((c) => word.chars.find((x) => x.char === c)?.pinyin ?? "");
@@ -169,7 +171,7 @@ export function singingPace(lines: string[], starts: number[]): number {
 	let chars = 0;
 	let ms = 0;
 	lines.forEach((line, i) => {
-		const count = (line.match(/[㐀-鿿]/g) ?? []).length;
+		const count = (line.match(/[\u3400-\u4DBF\u4E00-\u9FFF]/g) ?? []).length;
 		const next = starts[i + 1];
 		if (!count || next === undefined) return;
 		chars += count;

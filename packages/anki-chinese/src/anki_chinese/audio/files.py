@@ -19,12 +19,16 @@ _UNSAFE_FILENAME_CHARS = str.maketrans(
 _MAX_PREVIEW_STEM = 60
 
 
-def preview_mandarin_filename(text: str) -> str:
+def _safe_stem(text: str, max_len: int = _MAX_PREVIEW_STEM) -> str:
     safe_text = text.translate(_UNSAFE_FILENAME_CHARS)
-    if len(safe_text) > _MAX_PREVIEW_STEM:
+    if len(safe_text) > max_len:
         digest = hashlib.sha1(text.encode("utf-8")).hexdigest()[:10]
-        safe_text = f"{safe_text[:_MAX_PREVIEW_STEM]}_{digest}"
-    return f"preview_cmn_{safe_text}.mp3"
+        safe_text = f"{safe_text[:max_len]}_{digest}"
+    return safe_text
+
+
+def preview_mandarin_filename(text: str) -> str:
+    return f"preview_cmn_{_safe_stem(text)}.mp3"
 
 
 def mandarin_audio_filename(text: str, pinyin: str) -> str:
@@ -45,7 +49,7 @@ def expected_cantonese_audio_tag(note: CharacterNote) -> str:
 
 def sentence_audio_filename(hanzi: str, sentence: str) -> str:
     """Deterministic filename for sentence audio using the sentence text."""
-    return f"cmn_sentence_{sentence}.mp3"
+    return f"cmn_sentence_{_safe_stem(sentence)}.mp3"
 
 
 def expected_sentence_audio_tag(note: CharacterNote) -> str:
@@ -61,7 +65,7 @@ def is_valid_audio_file(path: Path) -> bool:
 def is_valid_audio_tag(tag: str, generated_audio_dir: Path | None = None) -> bool:
     if not tag.startswith("[sound:") or not tag.endswith("]"):
         return False
-    filename = tag.replace("[sound:", "", 1).rstrip("]")
+    filename = tag[7:-1]
     audio_dir = generated_audio_dir or GENERATED_AUDIO_DIR
     return is_valid_audio_file(audio_dir / filename)
 

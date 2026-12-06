@@ -32,18 +32,19 @@ def _content_from_note(note: CharacterNote) -> dict[str, str]:
 def _validate_notes(notes: list[CharacterNote], path: Path) -> None:
     seen: set[str] = set()
     for note in notes:
-        if not note.hanzi:
+        hanzi = note.hanzi.strip()
+        if not hanzi:
             raise ValueError(f"Canonical source contains an empty Hanzi: {path}")
-        if note.hanzi in seen:
-            raise ValueError(f"Duplicate canonical character {note.hanzi!r}: {path}")
-        seen.add(note.hanzi)
+        if hanzi in seen:
+            raise ValueError(f"Duplicate canonical character {hanzi!r}: {path}")
+        seen.add(hanzi)
 
 
 def source_record_from_note(note: CharacterNote) -> dict[str, Any]:
     """Serialize authored character content and curriculum metadata."""
 
     return {
-        "hanzi": note.hanzi,
+        "hanzi": note.hanzi.strip(),
         "content": {
             field_name: value
             for field_name, value in _content_from_note(note).items()
@@ -165,12 +166,6 @@ class CharacterSourceStore:
         os.replace(temporary_path, self.path)
 
 
-def migrate_notes_to_source(path: Path, notes: list[CharacterNote]) -> None:
-    """Write parsed legacy notes into the canonical source format."""
-
-    CharacterSourceStore(path).save(notes)
-
-
 def update_source_record(
     path: Path,
     hanzi: str,
@@ -208,21 +203,6 @@ def add_source_record(path: Path, note: CharacterNote) -> None:
         raise ValueError(f"{note.hanzi} is already in {path}")
     notes.append(note)
     store.save(notes)
-
-
-def default_custom_curriculum(
-    *,
-    lesson: str = "",
-    origin: str = "manual",
-    collection: str = "",
-) -> Curriculum:
-    return Curriculum(
-        track="custom",
-        rsh_number=None,
-        lesson=lesson,
-        origin=origin,
-        collection=collection,
-    )
 
 
 def validate_track(value: str) -> Literal["rsh", "custom"]:

@@ -257,7 +257,7 @@ def test_glossary_keeps_current_meanings_and_cards_show_them(tmp_path):
     assert "gloss" not in fields[1][1]  # idioms carry their own meaning
     assert fields[2][1] == 'Handtaschendieb<div class="gloss">Handtasche + Dieb</div>'
     # Long meanings show ten words; the rest waits behind a tappable "…".
-    shown, more, rest = re.match(
+    shown, _more, rest = re.match(
         r'Abitur<div class="gloss">(.*?)<span class="more" onclick="[^"]+">…</span>'
         r'<span class="rest"> (.*)</span></div>$',
         fields[3][1],
@@ -292,6 +292,14 @@ def test_phrase_lists_render_their_markup_and_include_the_requested_idioms():
     # "literal" is optional; without it the meaning stands alone.
     calm = next(r for r in novel if r.target_lemma == "allmählich")
     assert calm.target_display.endswith('<div class="gloss">gradually; slowly but surely</div>')
+
+
+def test_anki_german_identity_is_pinned() -> None:
+    from anki_german.config import DECK_ID as DE_DECK_ID
+    from anki_german.config import MODEL_ID as DE_MODEL_ID
+
+    assert DE_MODEL_ID == 1_946_215_803
+    assert DE_DECK_ID == 1_946_215_804
 
 
 def test_topic_command_writes_its_own_deck(tmp_path, monkeypatch):

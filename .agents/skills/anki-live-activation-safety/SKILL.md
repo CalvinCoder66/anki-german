@@ -29,4 +29,4 @@ as a completed mutation.
 
 Stop after the authorized operation and its result; do not activate the next
 batch automatically. For guidance friction, apply the shared
-[maintenance loop](../../../AGENTS.md) once.
+[AGENTS.md](../../../AGENTS.md) once.

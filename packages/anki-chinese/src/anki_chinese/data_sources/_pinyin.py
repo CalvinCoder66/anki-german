@@ -10,7 +10,6 @@ from __future__ import annotations
 from pypinyin import Style, pinyin
 
 # Characters with multiple common readings — flag for review.
-# This is not exhaustive; the CLI 'validate' command will catch more.
 KNOWN_POLYPHONIC: set[str] = {
     "行",
     "了",
