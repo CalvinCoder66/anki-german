@@ -21,6 +21,7 @@ de-core-news-sm = { url = "https://github.com/explosion/spacy-models/releases/do
 
 [dependency-groups]
 dev = [
+    "hypothesis>=6.130.0",
     "pytest>=9.0.2",
     "ruff>=0.11.0",
     "ty>=0.0.95",
@@ -54,12 +55,25 @@ select = [
     "UP",
     "B",
     "SIM",
+    "TID251",
+    "PT",
+    "PIE",
+    "RUF059",
+    "RUF100",
 ]
 ignore = [
     "E501",
     "SIM108",
     "B008",
+    "PT018",
 ]
+
+[tool.ruff.lint.flake8-tidy-imports.banned-api]
+"anki" = { msg = "Keep Anki transport inside packages/anki-core/." }
+
+[tool.ruff.lint.per-file-ignores]
+"packages/anki-core/**" = ["TID251"]
+"tests/**" = ["TID251"]
 
 [tool.ruff.lint.isort]
 known-first-party = ["anki_core", "anki_chinese", "anki_german"]

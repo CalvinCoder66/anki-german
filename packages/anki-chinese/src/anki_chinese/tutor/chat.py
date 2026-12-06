@@ -141,7 +141,7 @@ class Speaker:
                 continue
             try:
                 self._play(generation, text, on_event)
-            except Exception as error:  # noqa: BLE001 - a failed clip must not stop later ones
+            except Exception as error:
                 print(f"audio failed for {text}: {error}", flush=True)
                 on_event("sound_failed")
 

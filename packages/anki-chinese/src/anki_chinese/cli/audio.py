@@ -46,9 +46,7 @@ def run_audio(
         )
         or (
             note.sentence
-            and not manifest.is_current(
-                sentence_audio_filename(note.hanzi, note.sentence), settings
-            )
+            and manifest.is_stale(sentence_audio_filename(note.hanzi, note.sentence), settings)
         )
     ]
     if limit is not None:

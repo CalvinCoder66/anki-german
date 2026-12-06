@@ -124,7 +124,7 @@ def voice_lines(lines: list[str], *, voice_id: str = TUTOR_VOICE_ID) -> dict[str
                 text=line,
                 output_path=out_dir / preview_mandarin_filename(line),
             )
-        except Exception as error:  # noqa: BLE001 - reported per line to the caller
+        except Exception as error:
             return error
 
     with ThreadPoolExecutor(max_workers=4) as pool:

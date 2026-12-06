@@ -245,7 +245,7 @@ def make_server(
         # A client that sends less body than it promised would otherwise hold a thread forever.
         timeout = 30
 
-        def log_message(self, format: str, *args: Any) -> None:  # noqa: A002 - stdlib signature
+        def log_message(self, format: str, *args: Any) -> None:
             if "/api/control/next" not in str(args) and "OPTIONS" not in str(args):
                 print(format % args, file=sys.stderr, flush=True)
 

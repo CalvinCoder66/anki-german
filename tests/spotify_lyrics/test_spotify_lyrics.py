@@ -32,7 +32,7 @@ def test_split_line_keeps_words_with_pinyin_and_characters() -> None:
 def test_validate_lines_rejects_oversized_input() -> None:
     assert validate_lines([" a "]) == ["a"]
     for bad in ([], ["x"] * 201, ["x" * 201], [1], "text"):
-        with pytest.raises(ValueError):
+        with pytest.raises(ValueError, match=r".+"):
             validate_lines(bad)
 
 
@@ -57,7 +57,7 @@ def test_parse_reply_drops_meanings_that_do_not_line_up() -> None:
 
 
 def test_parse_reply_needs_one_entry_per_line() -> None:
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match=r".+"):
         parse_reply('{"lines": []}', _words())
 
 
@@ -94,7 +94,7 @@ def test_a_second_helper_cannot_share_the_port() -> None:
     first = make_server(_helper([]), 0)
     port = first.server_address[1]
     try:
-        with pytest.raises(OSError):
+        with pytest.raises(OSError, match=r".+"):
             make_server(_helper([]), port)
     finally:
         first.server_close()
@@ -124,11 +124,11 @@ def test_song_names_characters_the_deck_lacks_so_none_is_offered_to_learn() -> N
 def test_learn_only_takes_one_character_from_an_opened_song() -> None:
     learned: list[str] = []
     helper = _helper(learned)
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match=r".+"):
         helper.learn("静")
     helper.song([LINE])
     for bad in ("安静", "好", "a"):
-        with pytest.raises(ValueError):
+        with pytest.raises(ValueError, match=r".+"):
             helper.learn(bad)
     assert helper.learn("静")["outcome"] == "started"
     with pytest.raises(ValueError, match="one character at a time"):
@@ -233,10 +233,10 @@ def test_sound_plays_the_deck_recording_of_a_word_from_an_opened_song(tmp_path: 
     assert helper.sound("安静", "ān jìng").name == "cmn_安静_ān_jìng.mp3"
     assert helper.sound("夜", "").name == "cmn_夜_yè.mp3"
     for bad in ("../x", "a", "安静" * 5):
-        with pytest.raises(ValueError):
+        with pytest.raises(ValueError, match=r".+"):
             helper.sound(bad, "")
     (tmp_path.parent / "outside.mp3").write_bytes(b"c")
-    with pytest.raises(ValueError):
+    with pytest.raises(ValueError, match=r".+"):
         helper.sound("夜", "x/../../outside")
 
 

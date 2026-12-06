@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import html as html_lib
 import re
 import urllib.parse
 import urllib.request
@@ -60,7 +61,7 @@ def search_lyrics(query: str) -> list[LyricsSearchResult]:
         if lyric_id in seen_ids:
             continue
         seen_ids.add(lyric_id)
-        label = match.group(2)
+        label = html_lib.unescape(match.group(2))
         # Format is "title-artist" in the link text
         if "-" in label:
             title, artist = label.rsplit("-", 1)
@@ -75,17 +76,17 @@ def fetch_lyrics_by_id(lyric_id: int) -> FetchedLyrics:
     html = _fetch_html(f"{_LYRICS_URL}{lyric_id}")
 
     title_match = _TITLE_RE.search(html)
-    title = title_match.group(1).strip() if title_match else ""
+    title = html_lib.unescape(title_match.group(1)).strip() if title_match else ""
 
     artist_match = _ARTIST_RE.search(html)
-    artist = artist_match.group(1).strip() if artist_match else ""
+    artist = html_lib.unescape(artist_match.group(1)).strip() if artist_match else ""
 
     lyrics_match = _LYRICS_MAIN_RE.search(html)
     if not lyrics_match:
         raise ValueError(f"No lyrics found on page {_LYRICS_URL}{lyric_id}")
 
     lyrics_html = lyrics_match.group(1)
-    lines = [line.strip() for line in _LYRICS_LINE_RE.findall(lyrics_html)]
+    lines = [html_lib.unescape(line).strip() for line in _LYRICS_LINE_RE.findall(lyrics_html)]
     # Strip credit lines (词：, 曲：, etc.)
     cleaned: list[str] = []
     for line in lines:

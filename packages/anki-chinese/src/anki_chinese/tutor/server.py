@@ -40,7 +40,7 @@ def serve(port: int = DEFAULT_PORT) -> None:
     class Handler(BaseHTTPRequestHandler):
         timeout = 30
 
-        def log_message(self, format: str, *args: Any) -> None:  # noqa: A002 - stdlib signature
+        def log_message(self, format: str, *args: Any) -> None:
             pass
 
         def _allowed(self) -> bool:

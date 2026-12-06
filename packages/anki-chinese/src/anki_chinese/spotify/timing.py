@@ -189,7 +189,11 @@ def song_timing(
         return None
     result = align(lines, starts_ms, timed)
     # A different version (live, remix, cover) matches only a few lines.
-    if result.matched < result.han_lines * _MIN_SONG_MATCH or result.spread_ms > _MAX_SPREAD_MS:
+    if (
+        result.han_lines == 0
+        or result.matched < result.han_lines * _MIN_SONG_MATCH
+        or result.spread_ms > _MAX_SPREAD_MS
+    ):
         return None
     return result
 

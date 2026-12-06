@@ -1,26 +1,10 @@
 import json
-import sqlite3
 from datetime import date
 from pathlib import Path
 
 import pytest
 
 from anki_chinese import tutor
-from anki_chinese.config import MODEL_ID
-
-
-def _collection(path: Path, notes: list[tuple[str, int, int]]) -> Path:
-    db = sqlite3.connect(path)
-    db.execute("CREATE TABLE notes (id INTEGER, mid INTEGER, flds TEXT)")
-    db.execute("CREATE TABLE cards (nid INTEGER, reps INTEGER, queue INTEGER)")
-    for note_id, (hanzi, reps, queue) in enumerate(notes, start=1):
-        db.execute("INSERT INTO notes VALUES (?, ?, ?)", (note_id, MODEL_ID, f"{hanzi}\x1fmeaning"))
-        db.execute("INSERT INTO cards VALUES (?, ?, ?)", (note_id, reps, queue))
-    db.execute("INSERT INTO notes VALUES (99, 1, '外\x1fother note type')")
-    db.execute("INSERT INTO cards VALUES (99, 5, 0)")
-    db.commit()
-    db.close()
-    return path
 
 
 def test_new_in_ignores_known_characters_and_punctuation() -> None:
@@ -58,7 +42,7 @@ def test_refresh_known_reports_unavailable_state(tmp_path: Path, monkeypatch) ->
 
     monkeypatch.setattr(
         AnkiState,
-        "find_studied_characters",
+        "read_known",
         lambda self: (_ for _ in ()).throw(AnkiSyncError("offline")),
     )
 

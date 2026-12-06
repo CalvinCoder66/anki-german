@@ -32,18 +32,19 @@ def _content_from_note(note: CharacterNote) -> dict[str, str]:
 def _validate_notes(notes: list[CharacterNote], path: Path) -> None:
     seen: set[str] = set()
     for note in notes:
-        if not note.hanzi:
+        hanzi = note.hanzi.strip()
+        if not hanzi:
             raise ValueError(f"Canonical source contains an empty Hanzi: {path}")
-        if note.hanzi in seen:
-            raise ValueError(f"Duplicate canonical character {note.hanzi!r}: {path}")
-        seen.add(note.hanzi)
+        if hanzi in seen:
+            raise ValueError(f"Duplicate canonical character {hanzi!r}: {path}")
+        seen.add(hanzi)
 
 
 def source_record_from_note(note: CharacterNote) -> dict[str, Any]:
     """Serialize authored character content and curriculum metadata."""
 
     return {
-        "hanzi": note.hanzi,
+        "hanzi": note.hanzi.strip(),
         "content": {
             field_name: value
             for field_name, value in _content_from_note(note).items()
