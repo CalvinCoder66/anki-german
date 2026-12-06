@@ -36,13 +36,7 @@ _CEDICT_ZIP_URL = "https://www.mdbg.net/chinese/export/cedict/cedict_1_0_ts_utf-
 # Matches: Traditional Simplified [pinyin] /def1/def2/.../
 _LINE_RE = re.compile(r"^(\S+)\s+(\S+)\s+\[([^\]]+)\]\s+/(.+)/$")
 
-# Module-level caches
-_index: dict[str, list[tuple[str, str, str]]] | None = None
 _char_defs: dict[str, dict[str, list[str]]] | None = None
-
-
-def _is_cjk(word: str) -> bool:
-    return all("\u4e00" <= ch <= "\u9fff" for ch in word)
 
 
 def _normalize_pinyin(text: str) -> str:
@@ -52,10 +46,6 @@ def _normalize_pinyin(text: str) -> str:
 
 def _cedict_pinyin_to_diacritical(text: str) -> str:
     return _normalize_pinyin(to_tone(text.replace("u:", "v").lower()))
-
-
-def _looks_like_proper_noun_pinyin(text: str) -> bool:
-    return text != text.lower()
 
 
 def _download_and_cache(path: Path) -> str:

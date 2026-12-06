@@ -8,7 +8,7 @@ Edit canonical card content in `data/chinese/source/characters.json` via `card`,
 
 ```bash
 uv run anki chinese card show 水
-uv run anki chinese card set 水 --meaning "water" --sentence "我喝水。"
+uv run anki chinese card set 水 --meaning "water"
 uv run anki chinese sync
 ```
 

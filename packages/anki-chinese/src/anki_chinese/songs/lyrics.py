@@ -55,7 +55,7 @@ def extract_cjk(text: str) -> set[str]:
 def _should_normalize_particle_zhe(text: str, index: int) -> bool:
     prev = text[index - 1] if index > 0 else ""
     next_char = text[index + 1] if index + 1 < len(text) else ""
-    if not is_cjk(prev):
+    if not prev or not is_cjk(prev):
         return False
     if prev in _LEXICAL_ZHU_PREV_CHARS:
         return False

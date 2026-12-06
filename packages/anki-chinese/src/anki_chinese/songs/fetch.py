@@ -115,12 +115,10 @@ def _sanitize_filename_part(name: str) -> str:
 
 def _next_song_number(lyrics_dir: Path) -> int:
     """Return the next available song number based on existing files."""
-    import re as _re
-
     max_num = 0
     if lyrics_dir.exists():
         for f in lyrics_dir.glob("*.md"):
-            m = _re.match(r"^(\d+)-", f.name)
+            m = re.match(r"^(\d+)-", f.name)
             if m:
                 max_num = max(max_num, int(m.group(1)))
     return max_num + 1

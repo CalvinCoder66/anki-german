@@ -6,7 +6,7 @@
 
 Commands and outcomes, or why checks were not applicable:
 
-Follow [Contributing](../CONTRIBUTING.md#development) for the relevant checks.
+Follow [AGENTS.md](../AGENTS.md) for the relevant checks.
 
 ## Guidance impact
 

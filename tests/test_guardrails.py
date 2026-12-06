@@ -103,6 +103,14 @@ def test_anki_chinese_identity_is_pinned() -> None:
     ), MIGRATION_HINT
 
 
+def test_anki_german_identity_is_pinned() -> None:
+    from anki_german.config import DECK_ID as DE_DECK_ID
+    from anki_german.config import MODEL_ID as DE_MODEL_ID
+
+    assert DE_MODEL_ID == 1_946_215_803
+    assert DE_DECK_ID == 1_946_215_804
+
+
 def test_note_guid_depends_only_on_hanzi() -> None:
     model = _build_model()
     first = _StableNote(hanzi="水", model=model, fields=["水", *[""] * (len(FIELDS) - 1)])
@@ -199,6 +207,7 @@ def test_markdown_links_resolve() -> None:
         root / "AGENTS.md",
         *sorted((root / "docs").rglob("*.md")),
         *sorted((root / ".agents" / "skills").rglob("*.md")),
+        *sorted((root / ".github").rglob("*.md")),
     ]
     link_re = re.compile(r"\[[^\]]+\]\(([^)]+)\)")
     broken: list[str] = []
@@ -214,3 +223,23 @@ def test_markdown_links_resolve() -> None:
             if not resolved.exists():
                 broken.append(f"{md.relative_to(root)} -> {target}")
     assert not broken, f"Broken markdown links: {broken}"
+
+    tracked_prefixes = (
+        "packages/",
+        "apps/",
+        "tests/",
+        "docs/",
+        "data/chinese/source/",
+        "data/german/source/",
+    )
+    code_re = re.compile(r"`([^`\s]+)`")
+    missing_paths: list[str] = []
+    for md in md_files:
+        text = md.read_text(encoding="utf-8")
+        for token in code_re.findall(text):
+            if not token.startswith(tracked_prefixes) or "*" in token or "<" in token:
+                continue
+            path_part = token.split("#", 1)[0].rstrip("/")
+            if not (root / path_part).exists():
+                missing_paths.append(f"{md.relative_to(root)} -> `{token}`")
+    assert not missing_paths, f"Missing backticked repo paths: {missing_paths}"

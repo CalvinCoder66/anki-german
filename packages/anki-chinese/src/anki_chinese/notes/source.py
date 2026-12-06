@@ -165,12 +165,6 @@ class CharacterSourceStore:
         os.replace(temporary_path, self.path)
 
 
-def migrate_notes_to_source(path: Path, notes: list[CharacterNote]) -> None:
-    """Write parsed legacy notes into the canonical source format."""
-
-    CharacterSourceStore(path).save(notes)
-
-
 def update_source_record(
     path: Path,
     hanzi: str,
@@ -208,21 +202,6 @@ def add_source_record(path: Path, note: CharacterNote) -> None:
         raise ValueError(f"{note.hanzi} is already in {path}")
     notes.append(note)
     store.save(notes)
-
-
-def default_custom_curriculum(
-    *,
-    lesson: str = "",
-    origin: str = "manual",
-    collection: str = "",
-) -> Curriculum:
-    return Curriculum(
-        track="custom",
-        rsh_number=None,
-        lesson=lesson,
-        origin=origin,
-        collection=collection,
-    )
 
 
 def validate_track(value: str) -> Literal["rsh", "custom"]:

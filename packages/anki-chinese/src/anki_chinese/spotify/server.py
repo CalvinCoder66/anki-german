@@ -221,8 +221,9 @@ def build_helper() -> Helper:
         )
 
     def recall(chars: list[str]) -> dict[str, CardRecall]:
-        client = AnkiConnectClient(api_key=os.getenv("ANKICONNECT_API_KEY", "").strip())
-        return client.recall_by_char(chars)
+        from anki_core.anki_state import AnkiState
+
+        return AnkiState().recall_by_char(chars)
 
     return Helper(
         translator=Translator(),

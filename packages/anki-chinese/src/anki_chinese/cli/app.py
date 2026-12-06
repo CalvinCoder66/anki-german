@@ -9,14 +9,11 @@ import typer
 from rich.console import Console
 
 from anki_core.anki_state import AnkiState
-from anki_core.ankiconnect import AnkiConnectClient
 from anki_core.minimax import MiniMaxClient
 
 from ..config import (
-    ANKI_BACKUP_DIR,
     AUDIO_MANIFEST_PATH,
     CANONICAL_SOURCE_PATH,
-    CEDICT_PATH,
     DECK_OUTPUT_DIR,
     ENRICHED_PATH,
     GENERATED_AUDIO_DIR,
@@ -41,8 +38,6 @@ class AppRuntime:
     generated_audio_dir: Path
     audio_manifest_path: Path
     deck_output_dir: Path
-    anki_backup_dir: Path
-    cedict_path: Path
     song_lyrics_dir: Path
     load_notes: Callable[[Path], list[CharacterNote]]
     save_notes: Callable[[list[CharacterNote], Path], None]
@@ -50,7 +45,6 @@ class AppRuntime:
     build_deck: Callable[..., Path]
     build_tts_client: Callable[[], MiniMaxClient]
     build_anki_state: Callable[[], AnkiState]
-    build_anki_connect: Callable[[], AnkiConnectClient]
     console: Console = field(default_factory=Console)
 
     @property
@@ -85,8 +79,6 @@ def build_runtime() -> AppRuntime:
         generated_audio_dir=GENERATED_AUDIO_DIR,
         audio_manifest_path=AUDIO_MANIFEST_PATH,
         deck_output_dir=DECK_OUTPUT_DIR,
-        anki_backup_dir=ANKI_BACKUP_DIR,
-        cedict_path=CEDICT_PATH,
         song_lyrics_dir=SONG_LYRICS_DIR,
         load_notes=load_notes,
         save_notes=save_notes,
@@ -94,11 +86,6 @@ def build_runtime() -> AppRuntime:
         build_deck=_build_deck,
         build_tts_client=MiniMaxClient,
         build_anki_state=lambda: AnkiState(
-            model_name=MODEL_NAME,
-            field_name="Hanzi",
-            activation_template=RECOGNITION_TEMPLATE,
-        ),
-        build_anki_connect=lambda: AnkiConnectClient(
             model_name=MODEL_NAME,
             field_name="Hanzi",
             activation_template=RECOGNITION_TEMPLATE,

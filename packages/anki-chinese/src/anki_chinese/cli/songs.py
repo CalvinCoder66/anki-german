@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import os
 import re
 import shlex
 from pathlib import Path
@@ -52,7 +51,7 @@ class KnowledgeClient(Protocol):
 
 
 def _make_client() -> AnkiConnectClient:
-    return AnkiConnectClient(api_key=os.getenv("ANKICONNECT_API_KEY", "").strip())
+    return AnkiConnectClient()
 
 
 def _load_song_inputs(

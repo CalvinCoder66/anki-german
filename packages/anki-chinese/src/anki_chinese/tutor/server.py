@@ -34,7 +34,12 @@ def serve(port: int = DEFAULT_PORT) -> None:
     def state() -> dict[str, object]:
         return {**tutor.store.snapshot(), "models": MODELS}
 
+    class _ExclusiveServer(ThreadingHTTPServer):
+        allow_reuse_address = False
+
     class Handler(BaseHTTPRequestHandler):
+        timeout = 30
+
         def log_message(self, format: str, *args: Any) -> None:  # noqa: A002 - stdlib signature
             pass
 
@@ -135,9 +140,10 @@ def serve(port: int = DEFAULT_PORT) -> None:
             finally:
                 turn.close()
 
-    server = ThreadingHTTPServer(("127.0.0.1", port), Handler)
+    server = _ExclusiveServer(("127.0.0.1", port), Handler)
     print(f"Chinese tutor on http://127.0.0.1:{port}", flush=True)
     try:
         server.serve_forever()
     finally:
         server.server_close()
+        tutor._chat.close()

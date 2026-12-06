@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import os
 from pathlib import Path
 
 import typer
@@ -34,7 +33,7 @@ from .interaction import preview_unless_confirmed
 
 
 def _default_client() -> AnkiConnectClient:
-    return AnkiConnectClient(api_key=os.getenv("ANKICONNECT_API_KEY", "").strip())
+    return AnkiConnectClient()
 
 
 def _print_preview(

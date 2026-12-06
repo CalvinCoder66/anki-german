@@ -54,4 +54,4 @@ Encode changes in supported lyric content or implemented rules, with regression
 cases covering both conversion and preservation; run `songs verify` for changed
 lyrics. Runtime normalization/planning must not call LLMs, translation services,
 OpenCC, or pypinyin guesses. Keep the work within the requested scope and use the
-[maintenance loop](../../AGENTS.md) for guidance friction.
+[AGENTS.md](../../AGENTS.md) for guidance friction.

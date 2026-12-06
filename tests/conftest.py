@@ -45,7 +45,6 @@ def runtime_factory(tmp_path: Path):
             "generated_audio_dir": tmp_path / "audio",
             "audio_manifest_path": tmp_path / "audio_manifest.json",
             "deck_output_dir": tmp_path / "decks",
-            "anki_backup_dir": tmp_path / "backups",
             "song_lyrics_dir": tmp_path / "lyrics",
             "console": Console(file=io.StringIO(), force_terminal=False, width=120),
         }
@@ -56,8 +55,6 @@ def runtime_factory(tmp_path: Path):
             generated_audio_dir=defaults["generated_audio_dir"],
             audio_manifest_path=defaults["audio_manifest_path"],
             deck_output_dir=defaults["deck_output_dir"],
-            anki_backup_dir=defaults["anki_backup_dir"],
-            cedict_path=base.cedict_path,
             song_lyrics_dir=defaults["song_lyrics_dir"],
             load_notes=base.load_notes,
             save_notes=base.save_notes,
@@ -65,7 +62,6 @@ def runtime_factory(tmp_path: Path):
             build_deck=base.build_deck,
             build_tts_client=base.build_tts_client,
             build_anki_state=base.build_anki_state,
-            build_anki_connect=base.build_anki_connect,
             console=defaults["console"],
         )
 

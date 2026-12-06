@@ -120,3 +120,76 @@ def test_missing_credentials_and_cache_raises(
     client = AnkiWebSyncClient(collection_path=tmp_path / "missing.anki2")
     with pytest.raises(AnkiSyncError):
         client.ensure_fresh()
+
+
+def test_sync_triggers_full_download_when_required(tmp_path: Path) -> None:
+    col_path = tmp_path / "collection.anki2"
+    downloads: list[tuple[int | None, bool]] = []
+
+    class _Resp:
+        required = 3
+        server_usn = 42
+
+    class _FullSyncCol:
+        def sync_login(self, u: str, p: str, ep: str | None) -> tuple[str, str, str | None]:
+            return (u, p, ep)
+
+        def sync_collection(self, auth: Any, *, sync_media: bool = False) -> _Resp:
+            return _Resp()
+
+        def full_upload_or_download(
+            self, *, auth: Any, server_usn: int | None, upload: bool
+        ) -> None:
+            downloads.append((server_usn, upload))
+
+        def close(self) -> None:
+            pass
+
+    def opener(path: Path) -> Any:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(b"sqlite")
+        return _FullSyncCol()
+
+    client = AnkiWebSyncClient(
+        collection_path=col_path,
+        username="u",
+        password="p",
+        collection_opener=opener,
+    )
+    client.sync()
+    assert downloads == [(42, False)]
+
+
+def test_failed_initial_sync_removes_empty_cache_and_force_requires_creds(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    col_path = tmp_path / "collection.anki2"
+
+    class _FailingCol:
+        def sync_login(self, u: str, p: str, ep: str | None) -> None:
+            raise RuntimeError("offline")
+
+        def close(self) -> None:
+            pass
+
+    def opener(path: Path) -> Any:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(b"empty-sqlite")
+        return _FailingCol()
+
+    client = AnkiWebSyncClient(
+        collection_path=col_path,
+        username="u",
+        password="p",
+        collection_opener=opener,
+    )
+    with pytest.raises(AnkiSyncError):
+        client.sync()
+    assert not col_path.exists()
+
+    col_path.write_bytes(b"existing-cache")
+    monkeypatch.delenv("ANKIWEB_USERNAME", raising=False)
+    monkeypatch.delenv("ANKIWEB_PASSWORD", raising=False)
+    no_creds = AnkiWebSyncClient(collection_path=col_path)
+    with pytest.raises(AnkiSyncError):
+        no_creds.ensure_fresh(force=True)

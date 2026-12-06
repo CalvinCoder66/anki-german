@@ -269,28 +269,22 @@ class AnkiConnectClient:
         found: dict[str, CardRecall] = {}
         reviewed: list[int] = []
         for info in infos:
-            card_id, card_type, queue = int(info["cardId"]), int(info["type"]), int(info["queue"])
-            if queue == -1 and int(info["reps"]) == 0:
-                state = "suspended"
-            elif card_type == 0:
-                state = "new"
-            elif card_type in (1, 3):
-                state = "learning"
-            else:
-                state = "review"
+            card_id = int(info["cardId"])
+            state = classify_card_state(int(info["queue"]), int(info["type"]), int(info["reps"]))
+            if state == "review":
                 reviewed.append(card_id)
             found[char_of[card_id]] = CardRecall(state)
-        low = 0.0
-        for step in _RECALL_STEPS:
-            if not reviewed:
-                break
-            ids = ",".join(map(str, reviewed))
-            below = self._invoke("findCards", {"query": f"cid:{ids} prop:r<{step}"})
-            below_set = {int(c) for c in below}
-            for card_id in below_set:
-                found[char_of[card_id]] = CardRecall("review", round((low + min(step, 1.0)) / 2, 2))
-            reviewed = [c for c in reviewed if c not in below_set]
-            low = step
+        apply_recall_bands(
+            reviewed,
+            char_of,
+            found,
+            lambda cids, step: {
+                int(c)
+                for c in self._invoke(
+                    "findCards", {"query": f"cid:{','.join(map(str, cids))} prop:r<{step}"}
+                )
+            },
+        )
         return found
 
     def find_studied_characters(self) -> set[str]:
@@ -343,11 +337,7 @@ class AnkiConnectClient:
                 continue
             heisig_field = info.get("fields", {}).get("HeisigNum", {})
             raw = heisig_field.get("value", "0") if isinstance(heisig_field, dict) else "0"
-            try:
-                heisig_num = int(re.sub(r"<[^>]+>", "", raw).strip() or "0")
-            except ValueError:
-                heisig_num = 0
-            entries.append((heisig_num, char))
+            entries.append((parse_heisig_num(raw), char))
         entries.sort(key=lambda item: item[0])
         deck_order = [char for _, char in entries]
         return deck_order, set(deck_order)
