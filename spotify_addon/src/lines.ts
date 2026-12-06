@@ -28,28 +28,41 @@ export function currentLineIndex(
 }
 
 /**
- * Position wins when Spotify shows every line; otherwise the matching line nearest
- * it, because a repeated chorus line appears more than once.
+ * The song line each of Spotify's rows shows, or -1 for its extra rows: the longest in-order match,
+ * so a repeated chorus line keeps its own copy. Ties go to later rows and lines, since Spotify's extras sit above.
  */
-export function lineIndexFor(
-	text: string,
-	position: number,
-	shownCount: number,
-	songLines: string[],
-	previous = -1,
-): number {
-	const clean = text.trim();
-	if (previous >= 0 && songLines[previous + 1]?.trim() === clean)
-		return previous + 1;
-	if (shownCount === songLines.length && songLines[position]?.trim() === clean)
-		return position;
-	let best = -1;
-	songLines.forEach((line, i) => {
-		if (line.trim() !== clean) return;
-		if (best === -1 || Math.abs(i - position) < Math.abs(best - position))
-			best = i;
-	});
-	return best;
+export function alignRows(rows: string[], songLines: string[]): number[] {
+	const a = rows.map((r) => r.trim());
+	const b = songLines.map((l) => l.trim());
+	const best = Array.from({ length: a.length + 1 }, () =>
+		new Array<number>(b.length + 1).fill(0),
+	);
+	for (let i = 1; i <= a.length; i++) {
+		for (let j = 1; j <= b.length; j++) {
+			const row = best[i] as number[];
+			const above = best[i - 1] as number[];
+			row[j] =
+				a[i - 1] === b[j - 1]
+					? (above[j - 1] as number) + 1
+					: Math.max(above[j] as number, row[j - 1] as number);
+		}
+	}
+	const lines = new Array<number>(a.length).fill(-1);
+	let i = a.length;
+	let j = b.length;
+	while (i > 0 && j > 0) {
+		const here = (best[i] as number[])[j] as number;
+		if (
+			a[i - 1] === b[j - 1] &&
+			here === ((best[i - 1] as number[])[j - 1] as number) + 1
+		) {
+			lines[i - 1] = j - 1;
+			i--;
+			j--;
+		} else if (((best[i] as number[])[j - 1] as number) === here) j--;
+		else i--;
+	}
+	return lines;
 }
 
 export interface CharSpan {

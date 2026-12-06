@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 import {
+	alignRows,
 	canStartLearning,
 	charSpans,
 	charStartTimes,
 	currentLineIndex,
 	learnMessage,
-	lineIndexFor,
 	lineStarts,
 	phraseGroups,
 	recallLabel,
@@ -24,23 +24,20 @@ describe("currentLineIndex", () => {
 	});
 });
 
-describe("lineIndexFor", () => {
-	it("trusts position when every line is shown", () => {
-		expect(lineIndexFor("夜里的风", 2, 4, song)).toBe(2);
+describe("alignRows", () => {
+	it("matches rows to lines in order", () => {
+		expect(alignRows(song, song)).toEqual([0, 1, 2, 3]);
 	});
 
-	it("picks the repeated line nearest the element's position", () => {
-		expect(lineIndexFor("夜里的风", 3, 5, song)).toBe(2);
-		expect(lineIndexFor("夜里的风", 0, 5, song)).toBe(0);
-	});
-
-	it("takes the line after the one drawn above it, wherever extra rows shift the count", () => {
+	it("skips Spotify's extra rows anywhere, even one repeating a song line", () => {
 		const chorus = [...song, "夜里的风"];
-		expect(lineIndexFor("夜里的风", 4, 7, chorus, 1)).toBe(2);
+		expect(alignRows(["♪", "夜里的风", ...chorus, "别的"], chorus)).toEqual([
+			-1, -1, 0, 1, 2, 3, 4, -1,
+		]);
 	});
 
-	it("returns -1 for text that is not a song line", () => {
-		expect(lineIndexFor("别的", 0, 4, song)).toBe(-1);
+	it("leaves a row with no matching line out", () => {
+		expect(alignRows(["别的"], song)).toEqual([-1]);
 	});
 });
 

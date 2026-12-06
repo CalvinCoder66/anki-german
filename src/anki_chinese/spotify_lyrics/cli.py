@@ -90,7 +90,8 @@ def control(
     except urllib.error.URLError as error:
         body = {"error": f"helper not running: {error.reason}"}
     typer.echo(json.dumps(body, ensure_ascii=False, indent=1))
-    if "error" in body:
+    result = body.get("result")
+    if "error" in body or (isinstance(result, dict) and "error" in result):
         raise typer.Exit(1)
 
 

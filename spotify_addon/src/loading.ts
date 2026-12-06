@@ -96,7 +96,8 @@ function sendSong(lyrics: SongLyrics, item: Spicetify.TrackItem | undefined) {
 
 let seenUri: string | null = null;
 
-// Spotify's songchange event is not reliable after a restart, so the playing track is watched every frame.
+// Spotify's songchange event is not reliable after a restart, so the playing track is polled;
+// on a timer rather than per frame, since a hidden window draws no frames.
 export function watchTrack(): void {
 	const uri = Spicetify.Player.data?.item?.uri ?? "";
 	if (uri !== seenUri) {

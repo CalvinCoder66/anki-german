@@ -259,3 +259,38 @@ def test_recall_is_banded_from_anki_searches() -> None:
     found = Fake().recall_by_char(["夜", "风", "街"])
     assert found["夜"].recall == 0.96 and found["风"].recall == 0.4
     assert found["街"].state == "new" and found["街"].recall is None
+
+
+def test_control_fails_when_the_add_on_answers_with_an_error(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    import socket
+    import threading
+
+    from typer.testing import CliRunner
+
+    from anki_chinese.spotify_lyrics import cli
+    from anki_chinese.spotify_lyrics import remote as remote_module
+    from anki_chinese.spotify_lyrics.remote import Remote
+
+    with socket.socket() as probe:
+        probe.bind(("127.0.0.1", 0))
+        port = probe.getsockname()[1]
+    queue = Remote()
+    server = make_server(_helper([]), port, queue)
+    monkeypatch.setattr(remote_module, "DEFAULT_PORT", port)
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+
+    def add_on() -> None:
+        command = queue.next(wait=5)
+        assert command is not None
+        queue.answer(command["id"], {"error": "unknown action reload"})
+
+    threading.Thread(target=add_on).start()
+    try:
+        result = CliRunner().invoke(cli.app, ["control", "reload"])
+    finally:
+        server.shutdown()
+        server.server_close()
+    assert "unknown action reload" in result.output
+    assert result.exit_code == 1

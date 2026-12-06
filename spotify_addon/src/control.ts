@@ -123,6 +123,7 @@ const ACTIONS: Record<string, (a: Record<string, unknown>) => unknown> = {
 	},
 	selftest: () => selfTest(),
 	close: () => closePanel(),
+	reload: () => ({ reloading: true }),
 	jump: (a) => jumpTo(Number(a.line)),
 	english: () => ({ moved: toggleEnglish(), on: englishOn }),
 };
@@ -142,6 +143,8 @@ async function takeCommand(): Promise<void> {
 		result = { error: String(error) };
 	}
 	await post("/api/control/answer", { id: command.id, result });
+	// Only once answered, so the caller hears back before the page goes.
+	if (command.action === "reload") location.reload();
 }
 
 export async function takeCommands(): Promise<void> {

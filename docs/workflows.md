@@ -243,6 +243,10 @@ Spotify update or add-on change:
 cd spotify_addon && npm ci && npm run deploy
 ```
 
+Deploy reloads the add-on inside a running Spotify, so playback keeps going; it
+restarts Spotify only when the add-on does not answer (first install, after a
+Spotify update, or the helper stopped).
+
 Keep the helper running (tray icon with Stop) with Anki open and `claude` on
 PATH; it needs `ANKICONNECT_API_KEY` when AnkiConnect has one:
 
@@ -254,8 +258,10 @@ uv run anki-chinese spotify serve
 undo it with `activate undo latest`. Each new song's title and artist go to
 NetEase for word timing. Any program on this computer can call the helper.
 
-Agents check the add-on with `uv run anki-chinese spotify control selftest`
-instead of the screen.
+The add-on's page code is tested against a fake lyrics page (`*.test.ts` in
+`spotify_addon/src/`, run by `npm run check`); what needs Spotify's own layout,
+agents check with `uv run anki-chinese spotify control selftest` instead of the
+screen.
 
 ## Customize card templates
 

@@ -10,7 +10,6 @@ import { addStyles } from "./styles";
 
 function tick(): void {
 	requestAnimationFrame(tick);
-	watchTrack();
 	highlightSung();
 }
 
@@ -38,6 +37,7 @@ function start(): void {
 	setInterval(reportStatus, 3000);
 	setInterval(updateInfo, 500);
 	setInterval(drawMissing, 1000);
+	setInterval(watchTrack, 500);
 	void takeCommands();
 	report("started");
 }
