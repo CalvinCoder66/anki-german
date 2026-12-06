@@ -6,6 +6,7 @@ from .service import (
     ActivationResult,
     ActiveStateClient,
     AnkiClient,
+    CardRecall,
     LiveNoteCards,
     ResuspendClient,
     ResuspendPreview,
@@ -35,6 +36,7 @@ from .snapshots import (
 )
 
 __all__ = [
+    "CardRecall",
     "ActiveStateClient",
     "ActivationSnapshot",
     "ActivationPreview",

@@ -8,6 +8,7 @@ from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from importlib.resources import files
 from typing import Any
 
+from ..loopback import local_request
 from . import load_known
 from .chat import MODELS, Tutor
 
@@ -19,19 +20,10 @@ _MAX_TEXT_CHARS = 500
 def request_allowed(
     *, method: str, host: str | None, origin: str | None, content_type: str | None, port: int
 ) -> bool:
-    """Only this page may use the server; other sites would spend Claude and MiniMax usage.
-
-    The Host check blocks DNS rebinding; requiring JSON on POST forces a CORS
-    preflight that this server never grants, so cross-site form posts fail.
-    """
-    allowed_hosts = {f"127.0.0.1:{port}", f"localhost:{port}"}
-    if host not in allowed_hosts:
+    """Only this page may use the server; other sites would spend Claude and MiniMax usage."""
+    if origin and origin.removeprefix("http://") not in {f"127.0.0.1:{port}", f"localhost:{port}"}:
         return False
-    if origin and origin.removeprefix("http://") not in allowed_hosts:
-        return False
-    if method == "POST":
-        return (content_type or "").split(";")[0].strip() == "application/json"
-    return True
+    return local_request(method=method, host=host, content_type=content_type, port=port)
 
 
 def serve(port: int = DEFAULT_PORT) -> None:

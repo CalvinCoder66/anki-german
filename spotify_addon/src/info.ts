@@ -1,0 +1,85 @@
+import { currentLineIndex, lineStarts, singingPace } from "./lines";
+import { div, fullViewLines, HAN, lyricsView } from "./page";
+import { song } from "./song";
+
+export let info: HTMLDivElement | null = null;
+
+function infoRow(label: string, value: string, verdict = ""): HTMLDivElement {
+	const row = div("sl-info-row");
+	const v = div(`sl-info-value ${verdict}`, value);
+	row.append(div("sl-info-label", label), v);
+	return row;
+}
+
+const INFO_WIDTH = 224;
+
+const INFO_MARGIN = 24;
+
+function placeInfo(box: HTMLDivElement, view: HTMLElement): void {
+	const viewRect = view.getBoundingClientRect();
+	let left = Number.POSITIVE_INFINITY;
+	let right = Number.NEGATIVE_INFINITY;
+	for (const line of fullViewLines()) {
+		for (const w of line.querySelectorAll(".sl-word, .sl-eye")) {
+			const r = w.getBoundingClientRect();
+			left = Math.min(left, r.left);
+			right = Math.max(right, r.right);
+		}
+	}
+	const needed = INFO_WIDTH + 2 * INFO_MARGIN;
+	let x = viewRect.right - INFO_MARGIN;
+	let compact = false;
+	if (viewRect.right - right >= needed) x = right + INFO_MARGIN;
+	else if (left - viewRect.left >= needed) x = viewRect.left + INFO_MARGIN;
+	else compact = true;
+	box.classList.toggle("sl-info-compact", compact);
+	box.style.left = compact ? "" : `${x}px`;
+	box.style.right = compact ? `${innerWidth - x}px` : "";
+	box.style.top = `${viewRect.top + 16}px`;
+}
+
+export function updateInfo(): void {
+	const current = song;
+	const view = current?.words ? lyricsView() : null;
+	if (!info) {
+		info = div("sl-info");
+		document.body.appendChild(info);
+	}
+	if (!current || !view) {
+		info.hidden = true;
+		return;
+	}
+	placeInfo(info, view);
+	const han = current.lines.filter((l) => HAN.test(l)).length;
+	const timed = current.timedLines ?? 0;
+	const starts = lineStarts(current.starts, current.charTimes);
+	const line = currentLineIndex(starts, Spicetify.Player.getProgress());
+	const english = current.translation
+		? ["Ready", "sl-good"]
+		: current.translationFailed
+			? ["Unavailable", "sl-bad"]
+			: ["Translating", "sl-unsure"];
+	const rows = [
+		current.charTimes
+			? infoRow("Timing", `Word-exact ${timed}/${han}`, "sl-good")
+			: infoRow("Timing", "Estimated", "sl-unsure"),
+		infoRow("English", english[0] ?? "", english[1]),
+		infoRow(
+			"Known",
+			current.hanzi
+				? `${Math.round((1 - current.unknown.size / current.hanzi) * 100)}%`
+				: "-",
+		),
+		infoRow("Pace", `${singingPace(current.lines, starts).toFixed(1)} chars/s`),
+		infoRow("Line", `${Math.max(line + 1, 0)}/${current.lines.length}`),
+	];
+	const hints = div("sl-info-hints");
+	hints.append(
+		infoRow("Click a word", "meaning"),
+		infoRow("Double-click", "play line"),
+		infoRow("E", "English"),
+		infoRow("P", "pinyin"),
+	);
+	info.replaceChildren(...rows, hints);
+	info.hidden = false;
+}

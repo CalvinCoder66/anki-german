@@ -21,6 +21,15 @@ class LiveNoteCards:
 
 
 @dataclass(frozen=True)
+class CardRecall:
+    """``state`` is new, learning, review or suspended; ``recall`` is the scheduler's chance of
+    remembering today, for reviewed cards only."""
+
+    state: str
+    recall: float | None = None
+
+
+@dataclass(frozen=True)
 class ActivationPreview:
     requested_chars: tuple[str, ...]
     found_chars: tuple[str, ...]
