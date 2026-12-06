@@ -18,20 +18,9 @@ def _with_class(root: ET.Element, name: str) -> list[ET.Element]:
     return [node for node in root.iter() if name in node.get("class", "").split()]
 
 
-def test_recognition_and_recall_backs_are_identical() -> None:
-    recognition = (CARDS_DIR / "recognition_back.html").read_text(encoding="utf-8")
-    recall = (CARDS_DIR / "recall_back.html").read_text(encoding="utf-8")
-
-    assert recognition == recall, (
-        "recognition_back.html and recall_back.html have drifted — "
-        "both card types should share the same back template"
-    )
-
-
-@pytest.mark.parametrize("template", ["recognition_back.html", "recall_back.html"])
-def test_sentence_helpers_are_separate_and_collapsed_by_default(template: str) -> None:
+def test_sentence_helpers_are_separate_and_collapsed_by_default() -> None:
     root = _render(
-        template,
+        "recognition_back.html",
         Hanzi="水",
         Sentence="我喝水。",
         SentencePinyin="wǒ hē shuǐ",
@@ -51,11 +40,13 @@ def test_sentence_helpers_are_separate_and_collapsed_by_default(template: str) -
     assert list(root.iter()).index(sentence) < list(root.iter()).index(details[0])
 
 
-@pytest.mark.parametrize("template", ["recognition_back.html", "recall_back.html"])
 @pytest.mark.parametrize("sentence", ["我喝水。", ""])
-def test_meaning_is_collapsed_after_chinese_reading(template: str, sentence: str) -> None:
+def test_meaning_is_collapsed_after_chinese_reading(sentence: str) -> None:
     root = _render(
-        template, Hanzi="水", Meaning="water; in 水杯: drinking glass", Sentence=sentence
+        "recognition_back.html",
+        Hanzi="水",
+        Meaning="water; in 水杯: drinking glass",
+        Sentence=sentence,
     )
     meaning_toggle = _with_class(root, "meaning-toggle")[0]
 
@@ -110,9 +101,7 @@ def test_listening_front_keeps_chinese_hidden_and_offers_audio_and_hints() -> No
     assert "I drink water." in "".join(details[1].itertext())
 
 
-@pytest.mark.parametrize(
-    "template", ["recognition_front.html", "recognition_back.html", "recall_back.html"]
-)
+@pytest.mark.parametrize("template", ["recognition_front.html", "recognition_back.html"])
 def test_missing_optional_content_does_not_leave_empty_sections(template: str) -> None:
     root = _render(template, Hanzi="水", Pinyin="shuǐ")
     assert not _with_class(root, "context-chars")

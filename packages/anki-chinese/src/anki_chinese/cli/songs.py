@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import functools
 import re
 import shlex
 from pathlib import Path
@@ -586,12 +587,23 @@ def run_songs_fetch(
     return path
 
 
-_TRADITIONAL_CHARS = (
-    "個們來這時會說對為裡還過後從間開東點樣當經問機關長學動實現發"
-    "見讓給頭愛報認話離進風夢裝卻歲歡買連輕雲傳飛聽遠廣親覺觀難"
-    "記與寫總號體變萬歷華國議義無電農書節詞產獨滿燈腦嗎車線類識轉"
-    "傷師邊條響媽塊數據導層構歡鐘離鏡驗戰廳環歸嘆議觸質達攝織職壓"
-)
+@functools.cache
+def _traditional_only_chars() -> frozenset[str]:
+    """Single-character traditional-only codepoints derived from bundled CC-CEDICT."""
+    from ..config import CEDICT_PATH
+
+    if not CEDICT_PATH.exists():
+        return frozenset()
+    trad: set[str] = set()
+    simp: set[str] = set()
+    for line in CEDICT_PATH.read_text(encoding="utf-8").splitlines():
+        if not line or line.startswith("#"):
+            continue
+        parts = line.split(" ", 2)
+        if len(parts) >= 2 and len(parts[0]) == 1 and len(parts[1]) == 1:
+            trad.add(parts[0])
+            simp.add(parts[1])
+    return frozenset(trad - simp)
 
 
 def run_songs_verify(runtime: AppRuntime, *, lyrics_dir: Path) -> bool:
@@ -672,7 +684,7 @@ def run_songs_verify(runtime: AppRuntime, *, lyrics_dir: Path) -> bool:
             errors.append((fname, "Contains LRC timestamps in lyrics"))
 
         # Check for traditional Chinese characters
-        trad_found = {c for c in song.lyrics if c in _TRADITIONAL_CHARS}
+        trad_found = {c for c in song.lyrics if c in _traditional_only_chars()}
         if trad_found:
             errors.append((fname, f"Traditional characters found: {' '.join(sorted(trad_found))}"))
 
