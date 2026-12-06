@@ -112,7 +112,7 @@ class KeywordFixer:
             response_schema=_MeaningBatchSchema,
             temperature=0.0,
         )
-        contents = [
+        contents: list[types.ContentUnionDict] = [
             types.Content(role="user", parts=[types.Part(text=prompt)]),
         ]
 
@@ -126,7 +126,7 @@ class KeywordFixer:
 
     def _call(
         self,
-        contents: list[types.Content],
+        contents: list[types.ContentUnionDict],
         config: types.GenerateContentConfig,
     ) -> str | None:
         """Make a Gemini API call with rate-limit retry."""

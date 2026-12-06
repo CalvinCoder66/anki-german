@@ -9,7 +9,10 @@ import urllib.request
 from typing import Any
 
 from ..config import ANKICONNECT_URL, MODEL_NAME, RECOGNITION_TEMPLATE
-from .service import LiveNoteCards
+from .service import CardRecall, LiveNoteCards
+
+# Anki answers recall only as a search filter, so it is narrowed to the band between two steps.
+_RECALL_STEPS = (0.3, 0.5, 0.6, 0.7, 0.8, 0.85, 0.9, 0.95, 0.98, 1.01)
 
 
 class AnkiConnectError(RuntimeError):
@@ -244,6 +247,41 @@ class AnkiConnectClient:
     def remove_tags(self, note_ids: list[int], tag: str) -> None:
         if note_ids and tag:
             self._invoke("removeTags", {"notes": note_ids, "tags": tag})
+
+    def recall_by_char(self, chars: list[str]) -> dict[str, CardRecall]:
+        """Each character's activation card: its state and the scheduler's chance of recall today."""
+        notes = self.find_notes_by_chars(chars)
+        char_of = {card_id: char for char, note in notes.items() for card_id in note.card_ids}
+        if not char_of:
+            return {}
+        infos = self._invoke("cardsInfo", {"cards": list(char_of)})
+        if not isinstance(infos, list):
+            raise AnkiConnectError("cardsInfo returned an unexpected response shape.")
+        found: dict[str, CardRecall] = {}
+        reviewed: list[int] = []
+        for info in infos:
+            card_id, card_type, queue = int(info["cardId"]), int(info["type"]), int(info["queue"])
+            if queue == -1 and int(info["reps"]) == 0:
+                state = "suspended"
+            elif card_type == 0:
+                state = "new"
+            elif card_type in (1, 3):
+                state = "learning"
+            else:
+                state = "review"
+                reviewed.append(card_id)
+            found[char_of[card_id]] = CardRecall(state)
+        low = 0.0
+        for step in _RECALL_STEPS:
+            if not reviewed:
+                break
+            ids = ",".join(map(str, reviewed))
+            below = self._invoke("findCards", {"query": f"cid:{ids} prop:r<{step}"})
+            for card_id in {int(c) for c in below}:
+                found[char_of[card_id]] = CardRecall("review", round((low + min(step, 1.0)) / 2, 2))
+            reviewed = [c for c in reviewed if c not in {int(b) for b in below}]
+            low = step
+        return found
 
     def find_studied_characters(self) -> set[str]:
         """Return characters that have actually been studied (at least one review).

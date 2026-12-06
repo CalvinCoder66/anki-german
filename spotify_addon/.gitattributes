@@ -1,0 +1,2 @@
+# Biome requires LF, and core.autocrlf would check these out as CRLF on Windows.
+* text=auto eol=lf

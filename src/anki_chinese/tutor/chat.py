@@ -10,7 +10,6 @@ from __future__ import annotations
 import collections
 import contextlib
 import json
-import os
 import queue
 import re
 import shutil
@@ -23,6 +22,7 @@ from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
+from ..claude_cli import NO_WINDOW, environment, isolated_command
 from ..config import STATE_DATA_DIR
 from . import (
     TUTOR_AUDIO_DIR,
@@ -37,12 +37,10 @@ from . import (
 CHAT_DIR = STATE_DATA_DIR / "tutor_chat"
 MODELS = ("opus", "sonnet")
 # Thinking delays the first word by ~1.5 s and adds little to short chat replies.
-_NO_THINKING = {"MAX_THINKING_TOKENS": "0"}
 _REPLY_STALL_SECONDS = 90
 _SOUND_WAIT_SECONDS = 3
 
 _CORRECTED = re.compile(r"^\W*corrected\W*:?\W*(.+)$", re.IGNORECASE)
-_NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 
 RULES = """You are a Mandarin chat tutor in a voice chat. Reply format, exactly:
 Line 1: your reply in Chinese only: one or two short, natural sentences. No pinyin, no markdown.
@@ -147,7 +145,7 @@ class Speaker:
         args = [self.player, "-nodisp", "-autoexit", "-loglevel", "quiet"]
         if path.exists():
             on_event("first_sound")
-            self._current = subprocess.Popen([*args, str(path)], creationflags=_NO_WINDOW)
+            self._current = subprocess.Popen([*args, str(path)], creationflags=NO_WINDOW)
             self._current.wait()
             return
         stream = getattr(self._provider, "stream_plain_mandarin", None)
@@ -165,7 +163,7 @@ class Speaker:
             "-i",
             "-",
         ]
-        player = subprocess.Popen(live, stdin=subprocess.PIPE, creationflags=_NO_WINDOW)
+        player = subprocess.Popen(live, stdin=subprocess.PIPE, creationflags=NO_WINDOW)
         self._current = player
         audio = bytearray()
         assert player.stdin is not None
@@ -196,18 +194,13 @@ class ClaudeChat:
     ) -> None:
         CHAT_DIR.mkdir(parents=True, exist_ok=True)
         if command is None:
-            claude = shutil.which("claude")
-            if claude is None:
-                raise RuntimeError("claude CLI not found on PATH")
             prompt_file = CHAT_DIR / "system_prompt.txt"
             prompt_file.write_text(prompt, encoding="utf-8")
-            command = [
-                claude, "-p", "--model", model, "--effort", "low", "--tools", "",
-                "--strict-mcp-config", "--setting-sources", "", "--disable-slash-commands",
-                "--system-prompt-file", str(prompt_file),
+            command = isolated_command(
+                model, prompt_file, "--effort", "low",
                 "--input-format", "stream-json", "--output-format", "stream-json",
                 "--include-partial-messages", "--verbose",
-            ]  # fmt: skip
+            )  # fmt: skip
             if resume:
                 command += ["--resume", resume]
         self.model = model
@@ -218,11 +211,11 @@ class ClaudeChat:
         self._proc = subprocess.Popen(
             command,
             cwd=CHAT_DIR,
-            env={**os.environ, **_NO_THINKING},
+            env=environment(),
             stdin=subprocess.PIPE,
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
-            creationflags=_NO_WINDOW,
+            creationflags=NO_WINDOW,
         )
         self._events: queue.Queue[dict[str, object] | None] = queue.Queue()
         self._stderr: collections.deque[str] = collections.deque(maxlen=5)
