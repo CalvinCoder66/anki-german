@@ -169,7 +169,9 @@ class SentenceGenerator:
                 f"\nUse the character with pronunciation {pinyin} "
                 f"(not a different reading of the same character)."
             )
-        history: list[types.Content] = [types.Content(role="user", parts=[types.Part(text=prompt)])]
+        history: list[types.ContentUnionDict] = [
+            types.Content(role="user", parts=[types.Part(text=prompt)])
+        ]
 
         # Step 1: generate + deterministic code checks with retries (1 API call usually)
         parsed, error = self._generate_with_code_checks(hanzi, pinyin, history, gen_config)
@@ -191,7 +193,7 @@ class SentenceGenerator:
         self,
         hanzi: str,
         pinyin: str,
-        history: list[types.Content],
+        history: list[types.ContentUnionDict],
         config: types.GenerateContentConfig,
     ) -> tuple[_SentenceSchema | None, str]:
         parsed = None
@@ -247,7 +249,7 @@ class SentenceGenerator:
 
     def _validate(
         self,
-        history: list[types.Content],
+        history: list[types.ContentUnionDict],
         config: types.GenerateContentConfig,
     ) -> _ValidationSchema | None:
         history.append(types.Content(role="user", parts=[types.Part(text=VALIDATE_PROMPT)]))
@@ -260,7 +262,7 @@ class SentenceGenerator:
 
     def _call(
         self,
-        history: list[types.Content],
+        history: list[types.ContentUnionDict],
         config: types.GenerateContentConfig,
     ) -> str | None:
         """Make a Gemini API call with rate-limit retry."""

@@ -48,3 +48,22 @@ jobs:
         run: |
           uv run anki-chinese --help
           uv run python -m anki_chinese.cli --help
+
+  spotify-addon:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: spotify_addon
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Lint, type check and test
+        run: npm run check
+
+      - name: Build
+        run: npm run build

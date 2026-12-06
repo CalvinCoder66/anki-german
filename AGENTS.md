@@ -5,7 +5,7 @@
 Read only the matching section, not the whole documentation set.
 `uv run anki-chinese <command> --help` owns commands/options.
 
-Checks: `uv run ruff check && uv run ruff format --check && uv run ty check && uv run pytest && uv run anki-chinese songs verify && uv run anki-chinese --help && uv run python -m anki_chinese.cli --help`
+Checks: `uv run ruff check && uv run ruff format --check && uv run ty check && uv run pytest && uv run anki-chinese songs verify && uv run anki-chinese --help && uv run python -m anki_chinese.cli --help`, and `npm run check` in `spotify_addon/` when it changes
 
 | Task | Start here |
 | --- | --- |
@@ -16,6 +16,7 @@ Checks: `uv run ruff check && uv run ruff format --check && uv run ty check && u
 | Configuration / data / identity | [Reference](docs/reference.md) |
 | Curate lyrics / change normalization | [Apply the study policy](docs/decisions/study-target-policy.md#applying-the-policy) |
 | Chinese chat practice | [Tutor skill](.agents/skills/chinese-tutor/SKILL.md) |
+| Spotify lyrics add-on | [Spotify workflow](docs/workflows.md#study-lyrics-in-spotify) |
 | Live state / mutations | [Live safety skill](.agents/skills/anki-live-activation-safety/SKILL.md) |
 | Docs / skill maintenance | [Maintenance skill](.agents/skills/documentation-maintenance/SKILL.md) |
 
@@ -43,7 +44,7 @@ prefix, `doctor` writing by any route but a bare `open()` and the listed calls
   third-party code), and AnkiConnect access behind `activation/` (both tested).
 - `doctor` is read-only; `--check-anki` is only a version probe. Tested: it calls
   only `version()` on the client and has no direct file writes or mutation imports.
-- Runtime song planning stays deterministic: no LLM, translation, OpenCC,
+- Runtime song planning in `songs/` stays deterministic: no LLM, translation, OpenCC,
   pypinyin, or network. `songs/analysis.py` and `lyrics.py` may import only an
   allowlist; it does not check logic. Follow the [study policy](docs/decisions/study-target-policy.md).
 

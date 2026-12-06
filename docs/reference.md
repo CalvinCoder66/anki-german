@@ -59,6 +59,7 @@ Paths are defined in `src/anki_chinese/config.py`.
 | `data/build/decks/chinese_rsh.apkg` | Rebuilt package for manual Anki import. |
 | `data/build/audio/` | Generated and sample audio. |
 | `data/build/anki_backups/` | Live mutation/undo safety snapshots. |
+| `data/build/spotify_lyrics/` | Spotify helper cache: translations, NetEase timing, `coverage.jsonl`; delete to redo them. |
 
 Generated output and the listed state files are gitignored. Do not confuse
 "generated" with "safe to discard": accepted generated text needs

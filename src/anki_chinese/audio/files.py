@@ -27,10 +27,14 @@ def preview_mandarin_filename(text: str) -> str:
     return f"preview_cmn_{safe_text}.mp3"
 
 
+def mandarin_audio_filename(text: str, pinyin: str) -> str:
+    return f"cmn_{text}_{pinyin.replace(' ', '_')}.mp3"
+
+
 def expected_mandarin_audio_tag(note: CharacterNote) -> str:
     if not note.hanzi or not note.pinyin:
         return ""
-    return f"[sound:cmn_{note.hanzi}_{note.pinyin.replace(' ', '_')}.mp3]"
+    return f"[sound:{mandarin_audio_filename(note.hanzi, note.pinyin)}]"
 
 
 def expected_cantonese_audio_tag(note: CharacterNote) -> str:

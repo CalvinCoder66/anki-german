@@ -32,7 +32,7 @@ ANKI_COLLECTION_PATH = Path(
     or Path(os.getenv("APPDATA", "~")) / "Anki2" / "User 1" / "collection.anki2"
 ).expanduser()
 
-_HANZI = re.compile(r"[㐀-䶿一-鿿\U00020000-\U0002ebef]")
+HANZI = re.compile(r"[㐀-䶿一-鿿\U00020000-\U0002ebef]")
 _SUSPENDED_QUEUE = -1
 
 
@@ -49,11 +49,11 @@ class KnownCharacters:
 
     def new_in(self, text: str) -> list[str]:
         known = self.studied | self.unlocked
-        return list(dict.fromkeys(c for c in _HANZI.findall(text) if c not in known))
+        return list(dict.fromkeys(c for c in HANZI.findall(text) if c not in known))
 
 
 def has_hanzi(text: str) -> bool:
-    return _HANZI.search(text) is not None
+    return HANZI.search(text) is not None
 
 
 def extract_hanzi(raw_field: str) -> str:
