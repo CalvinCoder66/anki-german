@@ -4,7 +4,7 @@
     {
       "name": "tutor",
       "runtimeExecutable": "uv",
-      "runtimeArgs": ["run", "anki-chinese", "tutor", "serve"],
+      "runtimeArgs": ["run", "anki", "chinese", "tutor", "serve"],
       "port": 8790
     }
   ]

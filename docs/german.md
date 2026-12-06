@@ -18,8 +18,8 @@ tooling (uv, checks) but not the Mandarin deck's data, note type, or commands.
 - Highlights both parts of separable verbs (*Ich **bog** rechts **ab***), and
   keeps modal particles and contractions (doch, mal, *hab's*) in sentences
   without ever making them the target
-- Adds the everyday idioms in `data/source/german_idioms.json` and B2–C1
-  vocabulary from *Frieren – Präludium* in `data/source/german_praeludium.json`
+- Adds the everyday idioms in `data/german/source/german_idioms.json` and B2–C1
+  vocabulary from *Frieren – Präludium* in `data/german/source/german_praeludium.json`
   (see [Hand-written phrases](#hand-written-phrases))
 - Builds separate topic decks, such as attack and defence or air-combat
   vocabulary for mecha and fantasy scenes (see [Topic decks](#topic-decks))
@@ -44,7 +44,7 @@ preview the selection without writing the deck.
 ## Import into Anki
 
 1. Open Anki desktop and choose **File → Import**, or double-click the file.
-2. Pick `data/build/decks/german_tatoeba.apkg`.
+2. Pick `data/german/build/decks/german_tatoeba.apkg`.
 3. The cards appear under the **German → Tatoeba** deck. Click it, then
    **Study Now**.
 
@@ -77,7 +77,7 @@ with a short English meaning underneath:
 > Treat a meaning as a hint and trust the sentence translation when they
 > disagree.
 
-To fix a card, edit `data/source/german_corrections.json` and rebuild. It
+To fix a card, edit `data/german/source/german_corrections.json` and rebuild. It
 holds the hand corrections applied on every build: `meanings` replaces
 Wiktionary's meaning for a word, `translations` replaces a sentence's English
 (keyed by the Tatoeba ID shown on each card), and `drop_sentences` removes a
@@ -100,8 +100,8 @@ existing cards and keeps your review history instead of duplicating them.
 
 Two lists are always added, slotted in among the sentences by level:
 
-- `data/source/german_idioms.json`: everyday idioms (*Ich verstehe nur Bahnhof*).
-- `data/source/german_praeludium.json`: about 180 B2–C1 words and phrases met
+- `data/german/source/german_idioms.json`: everyday idioms (*Ich verstehe nur Bahnhof*).
+- `data/german/source/german_praeludium.json`: about 180 B2–C1 words and phrases met
   in the preview of the novel *Frieren – Präludium* (levels 3.5–5.5). The
   example sentences are new and everyday, with no names or plot, so they
   spoil nothing; the cards are tagged `source::praeludium`.
@@ -130,7 +130,7 @@ deck next to `German::Tatoeba`, so you can study or pause it separately:
 
 ```bash
 uv run anki-german topic          # list topics
-uv run anki-german topic kampf    # write data/build/decks/german_kampf.apkg
+uv run anki-german topic kampf    # write data/german/build/decks/german_kampf.apkg
 ```
 
 | Topic | Deck | Covers |
@@ -138,7 +138,7 @@ uv run anki-german topic kampf    # write data/build/decks/german_kampf.apkg
 | `kampf` | German::Kampf & Abwehr | attacking and defending, piercing, shells, bullets, cannons, swords, armour, resistance, spells, tactics (pincer, flank, delaying action, spearhead), siege and supply, undermining, gas and masks (B2–C1) |
 | `luftkampf` | German::Luftkampf | aircraft, missiles and bombs, heat-seeking and radar-guided weapons, guided munitions, radar and air defence, chaff and flares, dogfighting and manoeuvres (B2–C1) |
 
-To add a topic, create `data/source/topics/<name>.json` with a deck title and
+To add a topic, create `data/german/source/topics/<name>.json` with a deck title and
 a phrase list in the same format as above:
 
 ```json
@@ -155,5 +155,5 @@ a phrase list in the same format as above:
   genitive B1+; *je … desto* B2; Konjunktiv I C1), plus a little for length.
 - Pre-1996 spellings such as *daß* are skipped.
 
-Downloads stay in gitignored folders under `data/reference/`; the Goethe lists
+Downloads stay in gitignored folders under `data/german/reference/`; the Goethe lists
 are copyrighted and are not committed.

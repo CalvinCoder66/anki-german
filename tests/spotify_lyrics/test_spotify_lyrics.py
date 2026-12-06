@@ -5,16 +5,16 @@ from pathlib import Path
 
 import pytest
 
-from anki_chinese.activation import LiveNoteCards
-from anki_chinese.spotify_lyrics.learn import TAG, learn_character
-from anki_chinese.spotify_lyrics.server import (
+from anki_chinese.spotify.learn import TAG, learn_character
+from anki_chinese.spotify.server import (
     SPOTIFY_ORIGIN,
     Helper,
     make_server,
     request_allowed,
 )
-from anki_chinese.spotify_lyrics.study import split_line, validate_lines
-from anki_chinese.spotify_lyrics.translate import Translator, parse_reply
+from anki_chinese.spotify.study import split_line, validate_lines
+from anki_chinese.spotify.translate import Translator, parse_reply
+from anki_core.ankiconnect import LiveNoteCards
 
 LINE = "夜里的风吹过安静的街"
 NO_DEFS = lambda char: []  # noqa: E731
@@ -173,8 +173,12 @@ def test_learn_character_unsuspends_with_snapshot_and_tag(tmp_path: Path) -> Non
 
 
 def test_a_start_learning_click_can_be_undone(tmp_path: Path) -> None:
-    from anki_chinese.activation import load_activation_snapshot
-    from anki_chinese.activation.service import preview_snapshot_undo
+    from anki_core.activation import (
+        load_snapshot as load_activation_snapshot,
+    )
+    from anki_core.activation import (
+        preview_undo_snapshot as preview_snapshot_undo,
+    )
 
     anki = FakeAnki({"静": LiveNoteCards("静", (1,), (10,))}, suspended={10})
     _, snapshot = learn_character(anki, "静", tmp_path)
@@ -184,7 +188,7 @@ def test_a_start_learning_click_can_be_undone(tmp_path: Path) -> None:
 
 
 def test_only_a_local_program_may_send_the_add_on_commands() -> None:
-    from anki_chinese.spotify_lyrics.remote import control_allowed
+    from anki_chinese.spotify.remote import control_allowed
 
     local = {"host": "127.0.0.1:8791", "content_type": "application/json", "port": 8791}
     assert control_allowed(origin=None, **local)
@@ -198,7 +202,7 @@ def test_only_a_local_program_may_send_the_add_on_commands() -> None:
 def test_a_command_waits_for_the_add_on_to_answer() -> None:
     import threading
 
-    from anki_chinese.spotify_lyrics.remote import Remote
+    from anki_chinese.spotify.remote import Remote
 
     remote = Remote()
 
@@ -237,7 +241,7 @@ def test_sound_plays_the_deck_recording_of_a_word_from_an_opened_song(tmp_path: 
 
 
 def test_recall_is_banded_from_anki_searches() -> None:
-    from anki_chinese.activation import AnkiConnectClient
+    from anki_core.ankiconnect import AnkiConnectClient
 
     r_of = {1: 0.95, 2: 0.4}
 
@@ -269,9 +273,9 @@ def test_control_fails_when_the_add_on_answers_with_an_error(
 
     from typer.testing import CliRunner
 
-    from anki_chinese.spotify_lyrics import cli
-    from anki_chinese.spotify_lyrics import remote as remote_module
-    from anki_chinese.spotify_lyrics.remote import Remote
+    from anki_chinese.spotify import cli
+    from anki_chinese.spotify import remote as remote_module
+    from anki_chinese.spotify.remote import Remote
 
     with socket.socket() as probe:
         probe.bind(("127.0.0.1", 0))

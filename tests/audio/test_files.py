@@ -57,17 +57,17 @@ def test_audio_tasks_for_note_requests_missing_or_invalid_audio() -> None:
         is_valid_audio_tag_fn=lambda tag: False,
     )
 
-    assert tasks == ["mandarin", "cantonese"]
+    assert tasks == []
 
 
-def test_audio_tasks_for_note_force_regenerates_available_audio() -> None:
+def test_audio_tasks_for_note_force_regenerates_sentence_audio() -> None:
     note = CharacterNote(
         hanzi="行",
         meaning="go",
         pinyin="xíng",
         jyutping="haang4",
-        mandarin_audio="[sound:cmn_行_xíng.mp3]",
-        cantonese_audio="[sound:yue_行_haang4.mp3]",
+        sentence="我行。",
+        sentence_audio="[sound:cmn_sentence_我行。.mp3]",
     )
 
     tasks = audio_tasks_for_note(
@@ -76,7 +76,7 @@ def test_audio_tasks_for_note_force_regenerates_available_audio() -> None:
         is_valid_audio_tag_fn=lambda tag: True,
     )
 
-    assert tasks == ["mandarin", "cantonese"]
+    assert tasks == ["sentence"]
 
 
 def test_is_valid_audio_tag_uses_passed_audio_directory(tmp_path: Path, monkeypatch) -> None:

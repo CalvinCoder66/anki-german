@@ -1,0 +1,20 @@
+{
+	"name": "spotify-lyrics-study",
+	"private": true,
+	"type": "module",
+	"scripts": {
+		"check": "biome check . && tsc --noEmit && vitest run",
+		"build": "esbuild src/main.ts --bundle --format=iife --target=chrome120 --outfile=dist/simplified-lyrics.js",
+		"deploy": "npm run check && npm run build && copy /Y dist\\simplified-lyrics.js \"%APPDATA%\\spicetify\\Extensions\\simplified-lyrics.js\" && \"%LOCALAPPDATA%\\spicetify\\spicetify.exe\" refresh -e && (cd ../.. && uv run --no-sync anki chinese spotify control reload || \"%LOCALAPPDATA%\\spicetify\\spicetify.exe\" apply)"
+	},
+	"dependencies": {
+		"opencc-js": "1.4.2"
+	},
+	"devDependencies": {
+		"@biomejs/biome": "2.6.10",
+		"esbuild": "0.28.2",
+		"happy-dom": "21.0.4",
+		"typescript": "7.0.2",
+		"vitest": "5.1.2"
+	}
+}
