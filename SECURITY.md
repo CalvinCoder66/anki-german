@@ -4,8 +4,7 @@
 
 Do not commit:
 
-- `.env`
-- API keys
+- API keys, except encrypted in `secrets.sops.yaml`
 - Google service-account JSON files
 - Anki backups or exports that contain private study data unless you intentionally want them public
 - generated audio/deck artifacts from `data/build/`

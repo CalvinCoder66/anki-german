@@ -13,7 +13,6 @@ from typing import Any
 from urllib.error import HTTPError, URLError
 from urllib.request import Request, urlopen
 
-from dotenv import load_dotenv
 from google.auth.transport.requests import Request as AuthRequest
 from google.oauth2 import service_account
 
@@ -32,8 +31,6 @@ from .pinyin import diacritical_to_numbered
 from .provider import AudioGenerationProfile, ProviderCapabilities
 from .rate_limit import RateLimiter, SlidingWindowRateLimiter
 from .retry import RetryPolicy, synthesize_with_retry
-
-load_dotenv()
 
 DEFAULT_GOOGLE_TTS_ENDPOINT = "https://texttospeech.googleapis.com/v1/text:synthesize"
 DEFAULT_MANDARIN_VOICE = "cmn-CN-Chirp3-HD-Leda"
@@ -140,7 +137,7 @@ def _load_credentials(
     except google.auth.exceptions.DefaultCredentialsError as exc:
         raise TTSConfigurationError(
             "No Google Cloud credentials found. Either:\n"
-            "  1. Set GOOGLE_APPLICATION_CREDENTIALS=/path/to/service-account.json in .env\n"
+            "  1. Set GOOGLE_APPLICATION_CREDENTIALS=/path/to/service-account.json\n"
             "  2. Run: gcloud auth application-default login"
         ) from exc
 
