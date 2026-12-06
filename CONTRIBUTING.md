@@ -45,6 +45,9 @@ Paths below are relative to `src/anki_chinese/`. Tests generally mirror these ar
 | Chat tutor | `tutor/`: known characters, new-character log, `tutor say`; `tutor/chat.py` + `server.py` + `page.html` are the fast page (one long-lived `claude -p`, streamed MiniMax). |
 | Reading coverage | `character_frequency.py`: cached frequency data plus live review state. |
 
+The separate German deck lives in `src/anki_german/` (tests in `tests/german/`);
+see [German deck](docs/german.md).
+
 Card regressions start in `tests/regressions/test_card_template_sync.py` and
 `tests/deck/`; shared runtime fixtures live in `tests/conftest.py`.
 [Workflows](docs/workflows.md) owns content/live-state procedures and current

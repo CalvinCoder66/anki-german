@@ -1,177 +1,83 @@
-# anki-german
+# anki-chinese
 
-Build a German Anki deck for an upper-intermediate learner: conversational
-sentences graded by difficulty, separable verbs highlighted, and everyday
-idioms.
+Maintain a Mandarin Anki deck with Cantonese support.
 
-[![CI](https://github.com/CalvinCoder66/anki-german/actions/workflows/ci.yml/badge.svg?branch=master&event=push)](https://github.com/CalvinCoder66/anki-german/actions/workflows/ci.yml?query=branch%3Amaster)
+[![CI](https://github.com/ColinCee/anki-chinese/actions/workflows/ci.yml/badge.svg?branch=master&event=push)](https://github.com/ColinCee/anki-chinese/actions/workflows/ci.yml?query=branch%3Amaster)
 
 ## What it does
 
-- Takes short conversational German sentences with English translations from
-  [Tatoeba](https://tatoeba.org) (CC BY 2.0 FR)
-- Grades every word and sentence on one continuous scale (A1=1, A2=2, B1=3,
-  B2=4, C1=5, C2=6), so 3.5 means borderline B1/B2
-- Gives each card one target word, in a sentence whose other words are at or
-  below your level; new cards arrive easiest first
-- Shows the target word's English meaning on the back of the card (see
-  [Word meanings](#word-meanings))
-- Highlights both parts of separable verbs (*Ich **bog** rechts **ab***), and
-  keeps modal particles and contractions (doch, mal, *hab's*) in sentences
-  without ever making them the target
-- Adds the everyday idioms in `data/source/german_idioms.json` and B2–C1
-  vocabulary from *Frieren – Präludium* in `data/source/german_praeludium.json`
-  (see [Hand-written phrases](#hand-written-phrases))
-- Builds separate topic decks, such as attack and defence or air-combat
-  vocabulary for mecha and fantasy scenes (see [Topic decks](#topic-decks))
+- Builds character recognition, vocabulary-in-context, and example-sentence cards
+- Generates Mandarin and Cantonese pronunciation audio
+- Plans study targets from curated song lyrics
+- Leaves reviews to Anki; keeps rebuildable content separate from preview-first
+  live card activation
+
+## Stack
+
+| Area | Tooling |
+| --- | --- |
+| CLI / workbench | Python 3.13, uv, Typer, Textual |
+| Deck output | genanki APKG, AnkiConnect for live state |
+| Text | jieba, pypinyin, pycantonese, wordfreq |
+| Generation | Gemini (sentences), Google TTS or MiniMax (audio) |
 
 ## Start
 
-You need [uv](https://docs.astral.sh/uv/getting-started/installation/) and
-[Anki desktop](https://apps.ankiweb.net). uv installs the right Python by itself.
+You need Python 3.13+, [uv](https://docs.astral.sh/uv/), and Anki desktop for
+import/review. Canonical character records are included; no Anki export or
+source replacement is needed for a normal first rebuild.
 
 ```bash
-git clone https://github.com/CalvinCoder66/anki-german.git
-cd anki-german
+git clone https://github.com/ColinCee/anki-chinese.git
+cd anki-chinese
 uv sync
-uv run anki-german fetch            # Tatoeba, Goethe lists, Wiktionary: ~140 MB
-uv run anki-german analyze          # grade ~240k sentences, a few minutes, once
-uv run anki-german build --level 3.5
+uv run anki-chinese doctor
+uv run anki-chinese
 ```
 
-`fetch` and `analyze` run once. `build` takes seconds; add `--dry-run` to
-preview the selection without writing the deck.
+The terminal workbench guides human workflows. Agents and scripts use
+`uv run anki-chinese <command> --help` and deterministic commands directly.
+`doctor` is read-only: it checks readiness and credential presence, not provider
+authentication. `doctor --check-anki` adds only a local AnkiConnect version probe.
 
-## Import into Anki
+## First rebuild
 
-1. Open Anki desktop and choose **File → Import**, or double-click the file.
-2. Pick `data/build/decks/german_tatoeba.apkg`.
-3. The cards appear under the **German → Tatoeba** deck. Click it, then
-   **Study Now**.
-
-To study on your phone, sign in to a free AnkiWeb account in Anki desktop and
-press **Sync**, then sign in to the same account in AnkiDroid (free) or
-AnkiMobile (iOS). Later rebuilds reach your phone the same way.
-
-## Word meanings
-
-When you reveal a card, the highlighted word appears in its dictionary form
-with a short English meaning underneath:
-
-- Long meanings show their first ten words; tap the highlighted **…** to read
-  the rest.
-- Compound nouns that the dictionary lacks show how they split instead, such
-  as *Ski + Unfall*, so you can work out the meaning from the parts.
-- A few words have no meaning yet (about 6% at level 3.5); the sentence
-  translation above still gives the sense.
-- Idiom and novel-vocabulary cards show a hand-written meaning instead, with a
-  literal translation for figurative phrases; both lists have been reviewed.
-
-> **Where this comes from, and how far it is checked.** Meanings are taken
-> automatically from English Wiktionary's German entries (via
-> [kaikki.org](https://kaikki.org), CC BY-SA), and sentence translations come
-> from [Tatoeba](https://tatoeba.org) volunteers. The tool also picks each
-> card's dictionary form automatically. A review of 250 sample cards
-> (about 5% of the deck) found mostly accurate translations but some
-> meanings in the wrong sense or under the wrong dictionary form; those are
-> corrected, but the rest of the deck has not been checked card by card.
-> Treat a meaning as a hint and trust the sentence translation when they
-> disagree.
-
-To fix a card, edit `data/source/german_corrections.json` and rebuild. It
-holds the hand corrections applied on every build: `meanings` replaces
-Wiktionary's meaning for a word, `translations` replaces a sentence's English
-(keyed by the Tatoeba ID shown on each card), and `drop_sentences` removes a
-sentence from the deck.
-
-## Move up a level
-
-Rebuild with a higher level and import the new file:
+Without paid generation or audio credentials:
 
 ```bash
-uv run anki-german build --level 3.8
-```
-
-Notes are keyed by their target word or idiom, so re-importing updates
-existing cards and keeps your review history instead of duplicating them.
-`--span` sets how far above your level targets may reach (default 1.0), and
-`--limit` keeps only the easiest N sentences.
-
-## Hand-written phrases
-
-Two lists are always added, slotted in among the sentences by level:
-
-- `data/source/german_idioms.json`: everyday idioms (*Ich verstehe nur Bahnhof*).
-- `data/source/german_praeludium.json`: about 180 B2–C1 words and phrases met
-  in the preview of the novel *Frieren – Präludium* (levels 3.5–5.5). The
-  example sentences are new and everyday, with no names or plot, so they
-  spoil nothing; the cards are tagged `source::praeludium`.
-
-A word that one of these lists covers gets no second, Tatoeba card. To add an
-entry, edit the file and rebuild. Each entry has the phrase, an English
-meaning, an optional literal translation, a level, and an example sentence. In
-`example` (and `phrase`), `[...]` marks the target words and `{...}` a
-separable particle:
-
-```json
-{
-  "phrase": "jemandem einen Bären {auf}binden",
-  "meaning": "to pull someone's leg; to tell someone a tall tale",
-  "literal": "to tie a bear onto someone",
-  "level": 4.5,
-  "example": "Jetzt [bindest] du mir aber [einen Bären] [{auf}]!",
-  "example_en": "Now you're pulling my leg!"
-}
-```
-
-## Topic decks
-
-A topic deck collects vocabulary for one kind of scene and imports as its own
-deck next to `German::Tatoeba`, so you can study or pause it separately:
-
-```bash
-uv run anki-german topic          # list topics
-uv run anki-german topic kampf    # write data/build/decks/german_kampf.apkg
-```
-
-| Topic | Deck | Covers |
-| --- | --- | --- |
-| `kampf` | German::Kampf & Abwehr | attacking and defending, piercing, shells, bullets, cannons, swords, armour, resistance, spells, tactics (pincer, flank, delaying action, spearhead), siege and supply, undermining, gas and masks (B2–C1) |
-| `luftkampf` | German::Luftkampf | aircraft, missiles and bombs, heat-seeking and radar-guided weapons, guided munitions, radar and air defence, chaff and flares, dogfighting and manoeuvres (B2–C1) |
-
-To add a topic, create `data/source/topics/<name>.json` with a deck title and
-a phrase list in the same format as above:
-
-```json
-{"deck": "Reisen", "phrases": [{"phrase": "…", "meaning": "…", "level": 4.0, "example": "…", "example_en": "…"}]}
-```
-
-## How difficulty is graded
-
-- **Words:** a word on the Goethe A1, A2, or B1 list gets that level. Other
-  words are graded by how common they are, continuing the frequency drop seen
-  across the Goethe levels; rare compounds are graded by their parts.
-- **Sentences:** the higher of the hardest word and the hardest grammar
-  (subordinate clauses A2; Konjunktiv II, passive, relative clauses B1;
-  genitive B1+; *je … desto* B2; Konjunktiv I C1), plus a little for length.
-- Pre-1996 spellings such as *daß* are skipped.
-
-Downloads stay in gitignored folders under `data/reference/`; the Goethe lists
-are copyrighted and are not committed.
-
-## Mandarin tooling from the fork
-
-This repository was forked from
-[anki-chinese](https://github.com/ColinCee/anki-chinese), and its Mandarin deck
-tooling is still here under the `anki-chinese` command. The German deck does not
-use it. See [Workflows](docs/workflows.md), [Reference](docs/reference.md), and
-[Decisions](docs/decisions/) for that tooling; its first rebuild is:
-
-```bash
+uv run anki-chinese sync --dry-run
 uv run anki-chinese sync --skip-audio
 ```
 
-## Contributing
+Import `data/build/decks/chinese_rsh.apkg` into Anki. Existing audio may be
+included, but missing audio is not generated. For full audio, configure
+[credentials](docs/reference.md#environment-variables) and run `sync`.
+Sentence generation is [separate](docs/workflows.md#generate-sentences-and-meanings).
 
-- [Contributing](CONTRIBUTING.md): code map, checks, and documentation maintenance.
+Stable [Anki identity](docs/reference.md#anki-model) lets imports update notes
+instead of duplicating them. Rebuilding alone does not change the open collection.
+AnkiConnect is needed for live-state workflows, not APKG rebuilding.
+To use a different dataset, follow [Replace the source](docs/workflows.md#replace-the-source).
+
+## German deck
+
+A separate German deck builder lives in `src/anki_german/` under its own
+`anki-german` command: Tatoeba sentences graded on a CEFR scale, idioms, and
+topic decks. See [German deck](docs/german.md).
+
+## How it works
+
+Canonical records in `data/source/` are enriched, given audio, and rebuilt into
+an APKG for manual import; live suspension and review state change only through
+AnkiConnect. See [Data layout](docs/reference.md#data-layout) and
+[Workflows](docs/workflows.md).
+
+## Find the right guide
+
+- [German deck](docs/german.md): build, import, and extend the German deck.
+- [Workflows](docs/workflows.md): edit content, generate audio, rebuild templates,
+  and learn from songs.
+- [Reference](docs/reference.md): configuration, data ownership, and Anki model.
+- [Decisions](docs/decisions/): why the study target and providers were chosen.
+- [Contributing](CONTRIBUTING.md): code map, development, and documentation maintenance.
 - [Security](SECURITY.md): private data and vulnerability reporting.
