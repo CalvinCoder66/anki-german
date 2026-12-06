@@ -43,7 +43,7 @@ export async function playSound(text: string, pinyin: string): Promise<void> {
 	const res = await fetch(`${HELPER}/api/sound`, {
 		method: "POST",
 		headers: { "Content-Type": "application/json" },
-		body: JSON.stringify({ text, pinyin }),
+		body: JSON.stringify({ text, pinyin, lang: song?.lang ?? "zh" }),
 	});
 	if (!res.ok) {
 		Spicetify.showNotification(`No recording of ${text}`);
@@ -62,19 +62,27 @@ export async function playSound(text: string, pinyin: string): Promise<void> {
 	await audio.play().catch(restore);
 }
 
-async function loadRecalls(text: string): Promise<void> {
-	const chars = [...text]
-		.filter((c) => HAN.test(c) && !lookedUp.has(c))
-		.join("");
-	if (!chars) {
+async function loadRecalls(line: number, word: number): Promise<void> {
+	const info = song?.words?.[line]?.[word];
+	const lang = song?.lang ?? "zh";
+	// Chinese asks about each character of the word; German about its dictionary form.
+	const units = (
+		lang === "de"
+			? (info?.chars.map((c) => c.char) ?? [])
+			: [...(info?.text ?? "")].filter((c) => HAN.test(c))
+	).filter((u) => !lookedUp.has(u));
+	if (!units.length) {
 		recallsLoaded = true;
 		return;
 	}
 	recallsLoaded = false;
 	try {
-		const found = await post<Record<string, Recall>>("/api/memory", { chars });
+		const found = await post<Record<string, Recall>>("/api/memory", {
+			chars: units.join(""),
+			lang,
+		});
 		for (const [c, r] of Object.entries(found)) recalls.set(c, r);
-		for (const c of chars) lookedUp.add(c);
+		for (const u of units) lookedUp.add(u);
 	} catch {
 		// Anki closed: the panel just leaves recall out.
 	}
@@ -144,9 +152,8 @@ export function openPanel(
 	panel.className = "sl-panel";
 	panelFor = { line, word };
 	document.body.appendChild(panel);
-	const text = song?.words?.[line]?.[word]?.text ?? "";
 	fillPanel();
-	if (lookUpRecall) void loadRecalls(text);
+	if (lookUpRecall) void loadRecalls(line, word);
 	const width = panel.offsetWidth;
 	const height = panel.offsetHeight;
 	const below = anchor.bottom + 8 + height < innerHeight;
@@ -156,8 +163,11 @@ export function openPanel(
 
 export async function learn(char: string): Promise<void> {
 	try {
-		const { outcome } = await post<{ outcome: string }>("/api/learn", { char });
-		if (outcome === "started" || outcome === "already")
+		const { outcome } = await post<{ outcome: string }>("/api/learn", {
+			char,
+			lang: song?.lang ?? "zh",
+		});
+		if (["started", "already", "added"].includes(outcome))
 			song?.unknown.delete(char);
 		lookedUp.delete(char);
 		recalls.delete(char);

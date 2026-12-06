@@ -2,7 +2,6 @@
 
 from __future__ import annotations
 
-import hashlib
 from collections.abc import Callable, Iterable
 from dataclasses import dataclass
 
@@ -11,9 +10,6 @@ import rjieba
 from ..config import CEDICT_PATH
 from ..data_sources import lookup_char_defs, lookup_pinyin_word
 from ..tutor import HANZI
-
-MAX_LINES = 200
-MAX_LINE_CHARS = 200
 
 _GLOSS_CHARS = 40
 
@@ -34,18 +30,6 @@ class Word:
 
 def is_hanzi(char: str) -> bool:
     return len(char) == 1 and HANZI.fullmatch(char) is not None
-
-
-def song_key(lines: Iterable[str]) -> str:
-    return hashlib.sha256("\n".join(lines).encode("utf-8")).hexdigest()[:32]
-
-
-def validate_lines(lines: object) -> list[str]:
-    if not isinstance(lines, list) or not 0 < len(lines) <= MAX_LINES:
-        raise ValueError(f"lines must be a list of 1-{MAX_LINES} strings")
-    if not all(isinstance(line, str) and len(line) <= MAX_LINE_CHARS for line in lines):
-        raise ValueError(f"each line must be a string of at most {MAX_LINE_CHARS} characters")
-    return [line.strip() for line in lines]
 
 
 def _short_gloss(defs: list[str]) -> str:

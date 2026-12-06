@@ -4,6 +4,7 @@ import os
 import re
 from collections.abc import Callable
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any
 
 import httpx
@@ -257,6 +258,36 @@ class AnkiConnectClient:
     def remove_tags(self, note_ids: list[int], tag: str) -> None:
         if note_ids and tag:
             self._invoke("removeTags", {"notes": note_ids, "tags": tag})
+
+    def new_card_positions(self, card_ids: list[int]) -> dict[int, int]:
+        """Queue position of each card that is new and not suspended or buried."""
+        if not card_ids:
+            return {}
+        infos = self._invoke("cardsInfo", {"cards": card_ids})
+        if not isinstance(infos, list):
+            raise AnkiConnectError("cardsInfo returned an unexpected response shape.")
+        return {
+            int(info["cardId"]): int(info["due"])
+            for info in infos
+            if info and info.get("type") == 0 and info.get("queue") == 0
+        }
+
+    def set_new_card_position(self, card_id: int, position: int) -> None:
+        result = self._invoke(
+            "setSpecificValueOfCard",
+            {"card": card_id, "keys": ["due"], "newValues": [position]},
+        )
+        if not isinstance(result, list) or any(item is not True for item in result):
+            raise AnkiConnectError(f"Could not move card {card_id}: {result}")
+
+    def import_package(self, path: Path) -> None:
+        """Import an APKG; Anki matches notes by GUID and note types by ID."""
+        if self._invoke("importPackage", {"path": str(path)}) is not True:
+            raise AnkiConnectError(f"Anki did not import {path}")
+
+    def delete_notes(self, note_ids: list[int]) -> None:
+        if note_ids:
+            self._invoke("deleteNotes", {"notes": note_ids})
 
     def recall_by_char(self, chars: list[str]) -> dict[str, CardRecall]:
         notes = self.find_notes_by_chars(chars)

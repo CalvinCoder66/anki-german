@@ -1,3 +1,58 @@
+export type Lang = "zh" | "de";
+
+const HAN_CHAR = /[\u3400-\u4DBF\u4E00-\u9FFF]/;
+
+// Common German words that English lyrics don't use (not die, so, was, in, an).
+const GERMAN_WORDS = new Set(
+	"ich du er wir ihr nicht und ist bin bist sind ein eine einen mich dich mir dir uns euch auf mit zu nur wenn auch kein keine sich hab habe hast wie der das den dem noch schon doch mein dein sein nach für über immer".split(
+		" ",
+	),
+);
+
+/** Chinese when a line has Han characters; German when enough words are common German ones. */
+export function songLanguage(lines: string[]): Lang | null {
+	const text = lines.join("\n");
+	if (HAN_CHAR.test(text)) return "zh";
+	const words = text.toLowerCase().match(/\p{L}+/gu) ?? [];
+	const german = words.filter((w) => GERMAN_WORDS.has(w)).length;
+	return words.length >= 8 && german / words.length >= 0.15 ? "de" : null;
+}
+
+/** Whether a line has anything to study: Han characters, or for German any letters. */
+export function hasStudyText(line: string, lang: Lang): boolean {
+	return lang === "de" ? /\p{L}/u.test(line) : HAN_CHAR.test(line);
+}
+
+/** What is highlighted one at a time as it is sung: characters, or German words. */
+export function sungUnits(
+	line: string,
+	words: WordInfo[] | undefined,
+	lang: Lang,
+): number {
+	if (lang === "de") return words?.length ?? 0;
+	return (line.match(new RegExp(HAN_CHAR, "g")) ?? []).length;
+}
+
+/**
+ * The text between German words (spaces and punctuation, which the word list leaves out):
+ * entry i comes before word i, and the last entry after the last word.
+ */
+export function wordGaps(line: string, words: WordInfo[]): string[] {
+	const gaps: string[] = [];
+	let at = 0;
+	for (const word of words) {
+		const found = line.indexOf(word.text, at);
+		if (found < 0) {
+			gaps.push(" ");
+			continue;
+		}
+		gaps.push(line.slice(at, found));
+		at = found + word.text.length;
+	}
+	gaps.push(line.slice(at));
+	return gaps;
+}
+
 export interface CharInfo {
 	char: string;
 	pinyin: string;
@@ -83,9 +138,14 @@ const FILLER = /[\s\p{P}\p{S}]/gu;
  * Spaces and punctuation in a line mark its sung phrases, so a long line wraps
  * between phrases rather than in the middle of one.
  */
-export function phraseGroups(line: string, words: WordInfo[]): number[][] {
+export function phraseGroups(
+	line: string,
+	words: WordInfo[],
+	lang: Lang = "zh",
+): number[][] {
+	// German keeps "Hab's" or "Schritt-für-Schritt" whole; only spaces break it.
 	const sizes = line
-		.split(/[\s\p{P}]+/u)
+		.split(lang === "de" ? /\s+/u : /[\s\p{P}]+/u)
 		.map((p) => p.replace(FILLER, "").length)
 		.filter((n) => n > 0);
 	const groups: number[][] = [];
@@ -150,6 +210,10 @@ export function learnMessage(char: string, outcome: string): string {
 			return `${char} isn't in your deck`;
 		case "no-card":
 			return `${char} has no card to start`;
+		case "added":
+			return `Added a card for ${char} and started it in Anki`;
+		case "no-sentence":
+			return `No Tatoeba sentence uses ${char}, so there is no card to add`;
 		default:
 			return `Couldn't start ${char}`;
 	}
@@ -167,11 +231,18 @@ export function syllables(word: WordInfo): string[] {
 const LONGEST_SUNG_LINE_MS = 8000;
 
 /** Instrumental gaps between lines would make a song look slow. */
-export function singingPace(lines: string[], starts: number[]): number {
+export function singingPace(
+	lines: string[],
+	starts: number[],
+	lang: Lang = "zh",
+): number {
 	let chars = 0;
 	let ms = 0;
 	lines.forEach((line, i) => {
-		const count = (line.match(/[\u3400-\u4DBF\u4E00-\u9FFF]/g) ?? []).length;
+		const count =
+			lang === "de"
+				? (line.match(/\p{L}+(?:['’-]\p{L}+)*/gu) ?? []).length
+				: (line.match(new RegExp(HAN_CHAR, "g")) ?? []).length;
 		const next = starts[i + 1];
 		if (!count || next === undefined) return;
 		chars += count;

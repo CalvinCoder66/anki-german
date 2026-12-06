@@ -38,8 +38,10 @@ uv run anki chinese activate undo latest --confirm
 ## Spotify lyrics
 
 ```bash
-uv run anki chinese spotify serve
+uv run anki spotify serve
 ```
+
+The same helper serves German songs; see [German Spotify lyrics](german.md#spotify-lyrics).
 
 Build and deploy the Spicetify extension from `apps/spotify-addon/` (reloads inside a running Spotify without stopping playback; restarts only if the add-on does not answer):
 

@@ -23,6 +23,8 @@ tooling (uv, checks) but not the Mandarin deck's data, note type, or commands.
   (see [Hand-written phrases](#hand-written-phrases))
 - Builds separate topic decks, such as attack and defence or air-combat
   vocabulary for mecha and fantasy scenes (see [Topic decks](#topic-decks))
+- Reads German songs in Spotify with you and starts any word from them in Anki
+  (see [Spotify lyrics](#spotify-lyrics))
 
 ## Start
 
@@ -144,6 +146,44 @@ a phrase list in the same format as above:
 ```json
 {"deck": "Reisen", "phrases": [{"phrase": "…", "meaning": "…", "level": 4.0, "example": "…", "example_en": "…"}]}
 ```
+
+## Spotify lyrics
+
+The Spotify add-on that shows pinyin for Chinese songs also works for German
+ones. It finds German lyrics by itself and shows each word's dictionary form
+above it (*rufe … an* → anrufen, on both parts). Words above your level are
+underlined unless you already review them in Anki. Click a word to see its
+article, level, and meaning, and to hear it. Press E for English.
+
+**Start learning** never puts the lyric on a card:
+
+- If the word has a card, the card moves to the front of your new cards and
+  shows in your next session.
+- If the word has no card, the add-on makes one from the easiest Tatoeba
+  sentence that teaches the word, imports it into German::Tatoeba, and moves it
+  to the front. Later `build` runs keep that card, whatever your level.
+- If no Tatoeba sentence uses the word, nothing is added and the add-on says so.
+
+Run the helper on the same computer as Spotify and Anki, with Anki open. On
+Windows, run it from PowerShell, not WSL, because Anki has to open the card file
+it writes:
+
+```bash
+uv run anki spotify serve --german-level 3.5
+```
+
+`fetch` and `analyze` must have run first. Install the add-on as in
+[Spotify lyrics](chinese.md#spotify-lyrics). To undo the last Start learning
+(it moves the card back, or deletes a card it added):
+
+```bash
+uv run anki german undo-start
+```
+
+Dictionary forms come from spaCy, so the local view is quick. When the English
+translation (from the `claude` CLI) arrives, its forms replace spaCy's where
+they differ, for example *Lass … los* → loslassen. The ▶ button uses MiniMax
+(`MINIMAX_API_KEY`) and caches each clip under `data/german/build/spotify/`.
 
 ## How difficulty is graded
 

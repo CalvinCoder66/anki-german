@@ -10,8 +10,10 @@ import {
 	phraseGroups,
 	recallLabel,
 	singingPace,
+	songLanguage,
 	sungCount,
 	syllables,
+	wordGaps,
 } from "./lines";
 
 const song = ["夜里的风", "吹过安静的街", "夜里的风", "回到原地"];
@@ -168,6 +170,41 @@ describe("recallLabel", () => {
 		expect(recallLabel({ state: "review", recall: null })).toEqual([
 			"Reviewing",
 			"",
+		]);
+	});
+});
+
+describe("songLanguage", () => {
+	it("tells Chinese, German, and English lyrics apart", () => {
+		expect(songLanguage(["夜里的风", "Oh baby"])).toBe("zh");
+		const german = [
+			"Ich ruf dich an, wenn die Nacht hereinbricht",
+			"Lass mich nicht los, halt mich fest",
+		];
+		expect(songLanguage(german)).toBe("de");
+		// "die", "so", "was", "in" alone must not make an English song German.
+		const english = [
+			"So I was in the dark when the lights would die",
+			"Hold me close and never let me go tonight",
+		];
+		expect(songLanguage(english)).toBeNull();
+	});
+});
+
+describe("wordGaps", () => {
+	it("recovers the spaces and punctuation between German words", () => {
+		const words = ["Hab", "'s", "dir", "gesagt", "Mann"].map((text) => ({
+			text,
+			pinyin: "",
+			chars: [],
+		}));
+		expect(wordGaps("„Hab's dir gesagt, Mann!“", words)).toEqual([
+			"„",
+			"",
+			" ",
+			" ",
+			", ",
+			"!“",
 		]);
 	});
 });

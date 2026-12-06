@@ -48,6 +48,12 @@ def create_app() -> typer.Typer:
         create_chinese_app(), name="chinese", help="Mandarin/Cantonese deck and study tools."
     )
     app.add_typer(german_app, name="german", help="German Tatoeba, idioms, and topic decks.")
+
+    from .spotify.cli import app as spotify_app
+
+    app.add_typer(
+        spotify_app, name="spotify", help="Spotify lyrics helper for Chinese and German songs."
+    )
     return app
 
 

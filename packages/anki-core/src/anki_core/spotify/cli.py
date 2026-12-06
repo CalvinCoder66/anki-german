@@ -1,10 +1,14 @@
-"""`anki-chinese spotify`: the helper the Spotify lyrics add-on talks to."""
+"""`anki spotify`: the helper the Spotify lyrics add-on talks to, for Chinese and German songs."""
 
 from __future__ import annotations
 
 import threading
+from typing import TYPE_CHECKING
 
 import typer
+
+if TYPE_CHECKING:
+    from .server import Helper
 
 app = typer.Typer(help="Spotify lyrics study helper: words, translations, start learning.")
 
@@ -23,7 +27,7 @@ def _tray_icon(stop: threading.Event) -> None:
         icon.stop()
 
     icon = pystray.Icon(
-        "anki-chinese-spotify",
+        "anki-spotify",
         image,
         "Spotify lyrics study helper",
         menu=pystray.Menu(pystray.MenuItem("Stop", quit_helper)),
@@ -31,14 +35,27 @@ def _tray_icon(stop: threading.Event) -> None:
     icon.run()
 
 
+def build_helper(german_level: float) -> Helper:
+    """Both languages; each package owns its half."""
+    from anki_chinese.spotify.language import build as build_chinese
+    from anki_german.spotify.language import build as build_german
+
+    from .server import Helper
+
+    return Helper({"zh": build_chinese(), "de": build_german(level=german_level)})
+
+
 @app.command()
 def serve(
     tray: bool = typer.Option(True, help="Show a tray icon with Stop."),
+    german_level: float = typer.Option(
+        3.5, help="Your German level (A1=1 … C2=6): words at or below it count as known."
+    ),
 ) -> None:
     """Run the helper until stopped from its tray icon or with Ctrl+C."""
-    from .server import DEFAULT_PORT, build_helper, make_server
+    from .server import DEFAULT_PORT, make_server
 
-    server = make_server(build_helper())
+    server = make_server(build_helper(german_level))
     stop = threading.Event()
     threading.Thread(target=server.serve_forever, daemon=True).start()
     typer.echo(f"Spotify lyrics helper on http://127.0.0.1:{DEFAULT_PORT}")
@@ -93,7 +110,3 @@ def control(
     result = body.get("result")
     if "error" in body or (isinstance(result, dict) and "error" in result):
         raise typer.Exit(1)
-
-
-def register(parent: typer.Typer) -> None:
-    parent.add_typer(app, name="spotify")

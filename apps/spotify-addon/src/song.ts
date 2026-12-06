@@ -1,7 +1,8 @@
-import type { LineTranslation, WordInfo } from "./lines";
+import type { Lang, LineTranslation, WordInfo } from "./lines";
 
 export interface Song {
 	uri: string;
+	lang: Lang;
 	lines: string[];
 	starts: number[];
 	key?: string;
@@ -12,7 +13,7 @@ export interface Song {
 	translationFailed: boolean;
 	charTimes?: (number[] | null)[];
 	timedLines?: number;
-	hanzi?: number;
+	total?: number;
 }
 
 export let song: Song | null = null;
