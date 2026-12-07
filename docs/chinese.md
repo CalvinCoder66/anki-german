@@ -37,9 +37,17 @@ uv run anki chinese activate undo latest --confirm
 
 ## Spotify lyrics
 
+The add-on shows nothing without its helper (tray icon with Stop). Lyrics and words need no Anki; recall and **Start learning** need Anki open, English needs `claude` on PATH. Run it by hand, or once create a hidden Startup shortcut from the repo root in PowerShell so it starts at login:
+
 ```bash
 uv run anki chinese spotify serve
 ```
+
+```powershell
+$s = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path ([Environment]::GetFolderPath('Startup')) 'Spotify lyrics helper.lnk')); $s.TargetPath = "$PWD\.venv\Scripts\pythonw.exe"; $s.Arguments = '-m anki_core.cli chinese spotify serve'; $s.WorkingDirectory = "$PWD"; $s.Save()
+```
+
+English is cached per song. Claude translates only the uncached songs of the playing playlist (checked once a day) or a song whose **Translate** button you press in the info box. A line NetEase does not time keeps Spotify's line highlight.
 
 Build and deploy the Spicetify extension from `apps/spotify-addon/` (reloads inside a running Spotify without stopping playback; restarts only if the add-on does not answer):
 

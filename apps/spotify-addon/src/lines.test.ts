@@ -53,16 +53,12 @@ describe("charSpans", () => {
 
 describe("charStartTimes", () => {
 	it("uses NetEase times when they cover the line", () => {
-		expect(charStartTimes([10, 20], 0, 1000, 2)).toEqual([10, 20]);
+		expect(charStartTimes([10, 20], 2)).toEqual([10, 20]);
 	});
 
-	it("spreads characters over most of the gap when untimed", () => {
-		expect(charStartTimes(null, 1000, 2000, 2)).toEqual([1000, 1425]);
-	});
-
-	it("keeps a typical pace when the gap to the next line is long", () => {
-		expect(charStartTimes(null, 0, 60000, 2)).toEqual([0, 450]);
-		expect(charStartTimes([5], 0, undefined, 2)).toEqual([0, 450]);
+	it("times no character when NetEase has none for the line", () => {
+		expect(charStartTimes(null, 2)).toEqual([]);
+		expect(charStartTimes([5], 2)).toEqual([]);
 	});
 });
 

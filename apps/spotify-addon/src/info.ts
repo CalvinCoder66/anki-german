@@ -1,6 +1,6 @@
 import { currentLineIndex, lineStarts, singingPace } from "./lines";
 import { div, fullViewLines, HAN, lyricsView } from "./page";
-import { song } from "./song";
+import { type Song, song } from "./song";
 
 export let info: HTMLDivElement | null = null;
 
@@ -8,6 +8,20 @@ function infoRow(label: string, value: string, verdict = ""): HTMLDivElement {
 	const row = div("sl-info-row");
 	const v = div(`sl-info-value ${verdict}`, value);
 	row.append(div("sl-info-label", label), v);
+	return row;
+}
+
+function englishRow(current: Song): HTMLDivElement {
+	if (current.translation) return infoRow("English", "Ready", "sl-good");
+	if (current.translationStatus === "translating")
+		return infoRow("English", "Translating", "sl-unsure");
+	const row = infoRow("English", "");
+	const button = document.createElement("button");
+	button.className = "sl-translate";
+	button.dataset.action = "translate";
+	button.textContent =
+		current.translationStatus === "failed" ? "Retry" : "Translate";
+	row.lastElementChild?.replaceChildren(button);
 	return row;
 }
 
@@ -54,16 +68,11 @@ export function updateInfo(): void {
 	const timed = current.timedLines ?? 0;
 	const starts = lineStarts(current.starts, current.charTimes);
 	const line = currentLineIndex(starts, Spicetify.Player.getProgress());
-	const english = current.translation
-		? ["Ready", "sl-good"]
-		: current.translationFailed
-			? ["Unavailable", "sl-bad"]
-			: ["Translating", "sl-unsure"];
 	const rows = [
 		current.charTimes
 			? infoRow("Timing", `Word-exact ${timed}/${han}`, "sl-good")
-			: infoRow("Timing", "Estimated", "sl-unsure"),
-		infoRow("English", english[0] ?? "", english[1]),
+			: infoRow("Timing", "Line only", "sl-unsure"),
+		englishRow(current),
 		infoRow(
 			"Known",
 			current.hanzi

@@ -75,19 +75,30 @@ def refresh_known(path: Path = KNOWN_PATH) -> KnownCharacters:
     return known
 
 
-def load_known(path: Path = KNOWN_PATH) -> KnownCharacters:
+def _cached_known(path: Path) -> KnownCharacters | None:
     try:
         data = json.loads(path.read_text(encoding="utf-8"))
-        if data["updated"][:10] == date.today().isoformat():
-            return KnownCharacters(
-                studied=frozenset(data["studied"]),
-                unlocked=frozenset(data["unlocked"]),
-                source=data["source"],
-                updated=data["updated"],
-            )
+        return KnownCharacters(
+            studied=frozenset(data["studied"]),
+            unlocked=frozenset(data["unlocked"]),
+            source=data["source"],
+            updated=data["updated"],
+        )
     except (OSError, ValueError, KeyError, TypeError):
-        pass
-    return refresh_known(path)
+        return None
+
+
+def load_known(path: Path = KNOWN_PATH) -> KnownCharacters:
+    """Today's cache, else a fresh read; with Anki unreachable, an older cache beats nothing."""
+    cached = _cached_known(path)
+    if cached and cached.updated[:10] == date.today().isoformat():
+        return cached
+    try:
+        return refresh_known(path)
+    except KnownUnavailableError:
+        if cached:
+            return cached
+        raise
 
 
 def _write_atomic(path: Path, text: str) -> None:

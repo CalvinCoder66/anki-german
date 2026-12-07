@@ -122,13 +122,14 @@ async function loadTiming(current: Song): Promise<void> {
 			current.timedLines = data.lines.filter(Boolean).length;
 		}
 	} catch {
-		// Without NetEase timing each line is estimated.
+		// Without NetEase timing only the line is highlighted.
 	}
 }
 
-const CHECKED_PREFIX = "sl-timing-checked-v4:";
+const CHECKED_PREFIX = "sl-playlist-checked-v5:";
 
-async function checkPlaylistTiming(): Promise<void> {
+/** Timing and English for every song in the playing playlist, once a day; Claude runs only for songs not yet translated. */
+async function checkPlaylist(): Promise<void> {
 	const context = Spicetify.Player.data?.context?.uri ?? "";
 	const api = Spicetify.Platform?.PlaylistAPI;
 	if (!context.startsWith("spotify:playlist:") || !api) return;
@@ -155,8 +156,12 @@ async function checkPlaylistTiming(): Promise<void> {
 			}
 			if (!lyrics) continue;
 			try {
-				const { key } = await sendSong(lyrics, item);
+				const { key, translated } = await sendSong(lyrics, item);
 				await post("/api/timing", { key });
+				if (!translated) {
+					await post("/api/translation", { key });
+					if (song?.key === key && !song.translation) void translate(song);
+				}
 			} catch (error) {
 				report(`playlist check: ${(error as Error).message}`);
 			}
@@ -169,8 +174,6 @@ async function checkPlaylistTiming(): Promise<void> {
 
 let checking = false;
 
-const TRANSLATE_AFTER_MS = 8000;
-
 const CHECK_PACE_MS = 6000;
 
 const CHECK_AGAIN_MS = 24 * 60 * 60 * 1000;
@@ -182,7 +185,7 @@ async function loadSong(): Promise<void> {
 	setSong(null);
 	closePanel();
 	renderAll();
-	void guarded(checkPlaylistTiming);
+	void guarded(checkPlaylist);
 	const lyrics = await fetchLyrics(uri);
 	report(
 		lyrics
@@ -193,9 +196,10 @@ async function loadSong(): Promise<void> {
 	const current: Song = {
 		uri,
 		...lyrics,
+		item,
 		unknown: new Set(),
 		notInDeck: new Set(),
-		translationFailed: false,
+		translationStatus: "not-asked",
 	};
 	setSong(current);
 	let translated = false;
@@ -222,18 +226,24 @@ async function loadSong(): Promise<void> {
 	}
 	warnedHelper = false;
 	renderAll();
-	if (!translated) {
-		// Skipping through songs should not start a translation for each one.
-		await new Promise((r) => setTimeout(r, TRANSLATE_AFTER_MS));
-		if (song !== current) return;
-	}
+	if (translated) await translate(current);
+}
+
+export async function translate(current: Song): Promise<void> {
+	if (current.translation || current.translationStatus === "translating")
+		return;
+	current.translationStatus = "translating";
+	refreshEnglish();
 	try {
+		// Re-sent, since a restarted helper forgets the songs it was sent.
+		const { key } = await sendSong(current, current.item);
 		const data = await post<{ lines: LineTranslation[] }>("/api/translation", {
-			key: current.key,
+			key,
 		});
 		current.translation = data.lines;
-	} catch {
-		current.translationFailed = true;
+	} catch (error) {
+		current.translationStatus = "failed";
+		report(`translation: ${(error as Error).message}`);
 	}
 	if (song === current) {
 		refreshEnglish();

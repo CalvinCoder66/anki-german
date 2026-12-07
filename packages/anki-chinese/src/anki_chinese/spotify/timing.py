@@ -1,7 +1,7 @@
 """When each character of a Spotify lyric line is sung, from NetEase Cloud Music's word-timed lyrics.
 
 NetEase's lyric endpoints are unofficial and may stop working; callers fall back
-to estimating within each line.
+to Spotify's line timing.
 """
 
 from __future__ import annotations

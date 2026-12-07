@@ -119,10 +119,16 @@ class Helper:
             self._songs.move_to_end(key)
             while len(self._songs) > _SONGS_KEPT:
                 self._songs.popitem(last=False)
+        try:
+            unknown = "".join(sorted(song_hanzi(lines) - self._known()))
+        except tutor.KnownUnavailableError as error:
+            # Known characters only mark words; the lyrics still load without them.
+            print(f"known characters unavailable: {error}", file=sys.stderr, flush=True)
+            unknown = ""
         return {
             "key": key,
             "lines": [[asdict(w) for w in words] for words in song.words],
-            "unknown": "".join(sorted(song_hanzi(lines) - self._known())),
+            "unknown": unknown,
             "notInDeck": "".join(sorted(song_hanzi(lines) - self._in_deck())),
             "hanzi": len(song_hanzi(lines)),
             "translated": self.translator.is_cached(key),

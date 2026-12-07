@@ -167,16 +167,14 @@ export function status(): string {
 	);
 	const translation = current?.translation
 		? `${current.translation.filter((t) => t.en).length} lines`
-		: current?.translationFailed
-			? "failed"
-			: "pending";
+		: (current?.translationStatus ?? "-");
 	return [
 		`track=${Spicetify.Player.data?.item?.uri ?? "-"}`,
 		`song=${current ? `${current.lines.length} lines` : "none"}`,
 		`words=${current?.words ? "yes" : "no"}`,
 		`notInDeck=${current?.notInDeck.size ?? "-"}`,
 		`translation=${current ? translation : "-"}`,
-		`timing=${current?.charTimes ? "netease" : "estimate"}`,
+		`timing=${current?.charTimes ? "netease" : "line"}`,
 		`lyricLinesOnScreen=${document.querySelectorAll(LINE_TEXT).length}`,
 		`drawn=${boxes.length}`,
 		`withEnglish=${english.length}`,
