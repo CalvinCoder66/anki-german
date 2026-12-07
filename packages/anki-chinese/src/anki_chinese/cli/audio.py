@@ -24,11 +24,11 @@ def run_audio(
     from_rsh: int | None = None,
     dry_run: bool = False,
 ) -> int:
-    if not runtime.enriched_path.exists():
-        runtime.console.print(f"[red]Enriched notes not found: {runtime.enriched_path}[/red]")
+    if not runtime.source_records_path.exists():
+        runtime.console.print(f"[red]Source notes not found: {runtime.source_records_path}[/red]")
         raise typer.Exit(1)
 
-    notes = runtime.load_notes(runtime.enriched_path)
+    notes = runtime.load_deck_notes()
     candidates = filter_from_rsh(notes, from_rsh) if from_rsh is not None else list(notes)
     learned = runtime.current_learned_hanzi()
     if learned:
@@ -71,7 +71,6 @@ def run_audio(
             generated += 1
     finally:
         if generated > 0:
-            runtime.save_notes(notes, runtime.enriched_path)
             manifest.save()
     runtime.console.print(f"[green]Generated {generated} sentence audio clip(s).[/green]")
     return generated
@@ -93,10 +92,12 @@ def register(app: typer.Typer, runtime: AppRuntime) -> None:
         apply: bool = typer.Option(False, "--apply", help="Delete orphaned MP3 files."),
     ) -> None:
         """List or remove orphaned MP3 files in generated audio directory."""
-        if not runtime.enriched_path.exists():
-            runtime.console.print(f"[red]Enriched notes not found: {runtime.enriched_path}[/red]")
+        if not runtime.source_records_path.exists():
+            runtime.console.print(
+                f"[red]Source notes not found: {runtime.source_records_path}[/red]"
+            )
             raise typer.Exit(1)
-        notes = runtime.load_notes(runtime.enriched_path)
+        notes = runtime.load_deck_notes()
         if not apply:
             orphans = collect_orphaned_audio(notes, runtime.generated_audio_dir)
             runtime.console.print(

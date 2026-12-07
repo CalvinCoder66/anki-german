@@ -28,8 +28,7 @@ from anki_core.activation import (
 from anki_core.ankiconnect import AnkiConnectClient, AnkiConnectError
 
 from ..config import ANKI_BACKUP_DIR
-from .app import AppRuntime
-from .interaction import preview_unless_confirmed
+from .app import AppRuntime, preview_unless_confirmed
 
 
 def _default_client() -> AnkiConnectClient:

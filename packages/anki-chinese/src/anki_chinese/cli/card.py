@@ -30,8 +30,8 @@ _EDITABLE_FIELDS = {
 
 
 def _find_note(runtime: AppRuntime, hanzi: str) -> CharacterNote | None:
-    if runtime.note_store.exists():
-        note = next((note for note in runtime.note_store.load() if note.hanzi == hanzi), None)
+    if runtime.source_records_path.exists():
+        note = next((note for note in runtime.load_deck_notes() if note.hanzi == hanzi), None)
         if note is not None:
             return note
     if runtime.source_records_path is not None and runtime.source_records_path.exists():
@@ -93,18 +93,6 @@ def run_card_show(runtime: AppRuntime, hanzi: str, *, json_output: bool = False)
 def _set_if_present(updates: dict[str, Any], field_name: str, value: str | None) -> None:
     if value is not None:
         updates[field_name] = value
-
-
-def _refresh_cached_note(runtime: AppRuntime, hanzi: str, updates: dict[str, Any]) -> None:
-    if not runtime.note_store.exists():
-        return
-    notes = runtime.note_store.load()
-    note = next((candidate for candidate in notes if candidate.hanzi == hanzi), None)
-    if note is None:
-        return
-    for field_name, value in updates.items():
-        setattr(note, field_name, value)
-    runtime.note_store.save(notes)
 
 
 def run_card_set(
@@ -169,8 +157,6 @@ def run_card_set(
     except ValueError as error:
         runtime.console.print(f"[red]✗[/red] {error}")
         raise typer.Exit(1) from None
-
-    _refresh_cached_note(runtime, key, updates)
 
     runtime.console.print(f"[green]✓[/green] Updated source deck for {key}")
     for field_name in updates:

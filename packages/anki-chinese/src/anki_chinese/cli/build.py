@@ -12,10 +12,10 @@ def run_build(
     *,
     output: Path | None = None,
 ) -> Path:
-    if not runtime.enriched_path.exists():
-        runtime.console.print(f"[red]Enriched notes not found: {runtime.enriched_path}[/red]")
+    if not runtime.source_records_path.exists():
+        runtime.console.print(f"[red]Source notes not found: {runtime.source_records_path}[/red]")
         raise typer.Exit(1)
-    notes = runtime.load_notes(runtime.enriched_path)
+    notes = runtime.load_deck_notes()
     output_path = output or (runtime.deck_output_dir / "chinese_rsh.apkg")
     built = runtime.build_deck(
         notes,
