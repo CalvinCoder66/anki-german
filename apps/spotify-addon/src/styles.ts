@@ -18,6 +18,8 @@ export function addStyles(): void {
   transform: translateX(-50%); font-size: 0.34em; font-weight: 400; line-height: 1; white-space: nowrap; opacity: 0.8; }
 .sl-word { cursor: pointer; border-radius: 4px; display: inline-block; white-space: nowrap; margin-right: 0.22em; }
 .sl-phrase { display: inline-block; margin-right: 0.6em; }
+.sl-de .sl-phrase { margin-right: 0.28em; }
+.sl-de .sl-word { margin-right: 0; }
 .sl-word:hover { background: rgba(255, 255, 255, 0.14); }
 .sl-new { box-shadow: inset 0 -0.09em 0 #f5a623; }
 .sl-c { transition: color 0.1s; }

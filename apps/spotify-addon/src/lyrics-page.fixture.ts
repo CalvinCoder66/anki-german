@@ -31,6 +31,7 @@ function charWords(line: string): WordInfo[] {
 export function loadSong(lines: string[], unknown = "", notInDeck = ""): Song {
 	const song: Song = {
 		uri: "spotify:track:test",
+		lang: "zh",
 		lines,
 		starts: lines.map((_, i) => i * 1000),
 		words: lines.map(charWords),

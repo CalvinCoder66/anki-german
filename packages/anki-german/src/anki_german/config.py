@@ -23,7 +23,12 @@ IDIOMS_PATH = DATA_DIR / "source" / "german_idioms.json"
 PRAELUDIUM_PATH = DATA_DIR / "source" / "german_praeludium.json"
 # One file per topic deck (attack/defence, ...): `anki-german topic NAME`.
 TOPICS_DIR = DATA_DIR / "source" / "topics"
+# Words started from the Spotify lyrics view: `anki german build` keeps a card for each.
+WANTED_PATH = DATA_DIR / "state" / "german_wanted.json"
 SENTENCES_PATH = DATA_DIR / "state" / "german_sentences.jsonl"
+# Snapshots that undo a Spotify "start learning" (`anki german undo-start`).
+BACKUP_DIR = DATA_DIR / "build" / "anki_backups"
+SPOTIFY_DIR = DATA_DIR / "build" / "spotify"
 DECKS_DIR = DATA_DIR / "build" / "decks"
 DECK_OUTPUT_PATH = DECKS_DIR / "german_tatoeba.apkg"
 

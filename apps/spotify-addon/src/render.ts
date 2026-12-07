@@ -3,10 +3,14 @@ import {
 	charSpans,
 	charStartTimes,
 	currentLineIndex,
+	hasStudyText,
 	lineStarts,
 	phraseGroups,
 	sungCount,
+	sungUnits,
 	syllables,
+	type WordInfo,
+	wordGaps,
 } from "./lines";
 import {
 	convertNode,
@@ -94,14 +98,15 @@ function render(el: HTMLElement): void {
 		missed("no matching line");
 		return;
 	}
-	if (!words?.length || !HAN.test(current.lines[line] ?? "")) return;
+	if (!words?.length || !hasStudyText(current.lines[line] ?? "", current.lang))
+		return;
 	renderMisses.set("drawn", (renderMisses.get("drawn") ?? 0) + 1);
 
 	const box = document.createElement("div");
-	box.className = "sl-line";
+	box.className = current.lang === "de" ? "sl-line sl-de" : "sl-line";
 	box.dataset.line = String(line);
 	let hanIndex = 0;
-	const groups = phraseGroups(current.lines[line] ?? "", words);
+	const groups = phraseGroups(current.lines[line] ?? "", words, current.lang);
 	const phrases = groups.map(() => {
 		const phrase = document.createElement("span");
 		phrase.className = "sl-phrase";
@@ -112,11 +117,26 @@ function render(el: HTMLElement): void {
 	groups.forEach((group, g) => {
 		for (const i of group) phraseOf.set(i, phrases[g] as HTMLElement);
 	});
+	const gaps =
+		current.lang === "de" ? wordGaps(current.lines[line] ?? "", words) : [];
 	words.forEach((word, i) => {
 		const span = document.createElement("span");
 		span.className = "sl-word";
 		span.dataset.line = String(line);
 		span.dataset.word = String(i);
+		const phrase = phraseOf.get(i) ?? box;
+		if (current.lang === "de") {
+			// Punctuation before a space stays with the word before it; the rest leads this word.
+			const gap = gaps[i] ?? "";
+			const space = gap.search(/\s/);
+			const after = space < 0 ? "" : gap.slice(0, space);
+			const before = space < 0 ? gap : gap.slice(gap.search(/\S*$/));
+			if (after) (i > 0 ? (phraseOf.get(i - 1) ?? box) : phrase).append(after);
+			if (before) phrase.append(before);
+			span.appendChild(germanWord(word, current.unknown, i));
+			phrase.appendChild(span);
+			return;
+		}
 		const readings = syllables(word);
 		let k = 0;
 		for (const c of charSpans(word, current.unknown)) {
@@ -130,8 +150,10 @@ function render(el: HTMLElement): void {
 			if (c.isNew) ch.classList.add("sl-new");
 			span.appendChild(ch);
 		}
-		(phraseOf.get(i) ?? box).appendChild(span);
+		phrase.appendChild(span);
 	});
+	const tail = gaps.at(-1)?.trim();
+	if (tail) (phrases.at(-1) ?? box).append(tail);
 	const eye = document.createElement("span");
 	eye.className = "sl-eye";
 	eye.dataset.line = String(line);
@@ -148,11 +170,29 @@ function render(el: HTMLElement): void {
 	rendered.add(el);
 }
 
+/** A German word is highlighted whole; its dictionary form shows above it. */
+function germanWord(
+	word: WordInfo,
+	unknown: ReadonlySet<string>,
+	index: number,
+): HTMLElement {
+	const ch = document.createElement("span");
+	ch.textContent = word.text;
+	ch.classList.add("sl-c");
+	ch.dataset.py = word.pinyin;
+	ch.dataset.i = String(index);
+	if (word.chars.some((c) => unknown.has(c.char))) ch.classList.add("sl-new");
+	return ch;
+}
+
 /** Spotify sometimes swaps lyric elements without a change the observer catches; draw any it left bare. */
 export function drawMissing(): void {
 	if (!song?.words) return;
 	for (const el of document.querySelectorAll<HTMLElement>(LINE_TEXT)) {
-		if (!el.querySelector(":scope > .sl-line") && HAN.test(reactText(el))) {
+		if (
+			!el.querySelector(":scope > .sl-line") &&
+			hasStudyText(reactText(el), song.lang)
+		) {
 			missed("redrawn");
 			render(el);
 		}
@@ -241,7 +281,11 @@ export function highlightSung(): void {
 	const progress = Spicetify.Player.getProgress();
 	const starts = lineStarts(current.starts, current.charTimes);
 	const line = currentLineIndex(starts, progress);
-	const count = current.lines[line]?.match(new RegExp(HAN, "g"))?.length ?? 0;
+	const count = sungUnits(
+		current.lines[line] ?? "",
+		current.words[line],
+		current.lang,
+	);
 	const charStarts = charStartTimes(
 		current.charTimes?.[line],
 		starts[line] ?? 0,

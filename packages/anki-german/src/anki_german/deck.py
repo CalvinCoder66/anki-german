@@ -28,18 +28,28 @@ def select_cards(
     ``span`` above it. Every other word must be at or below ``level``, so each
     card adds one new word, and grammar may reach at most half a level above.
     """
+    eligible = (
+        record
+        for record in records
+        if level - 0.5 <= record.target_level <= level + span
+        and record.support_level <= level
+        and record.grammar_level <= level + 0.5
+    )
+    ordered = sorted(
+        best_sentences(eligible).values(), key=lambda r: (r.difficulty, r.target_lemma)
+    )
+    return ordered[:limit] if limit else ordered
+
+
+def best_sentences(records: Iterable[SentenceRecord]) -> dict[str, SentenceRecord]:
+    """The easiest, then shortest, sentence for each target word."""
     best: dict[str, SentenceRecord] = {}
     for record in records:
-        if not level - 0.5 <= record.target_level <= level + span:
-            continue
-        if record.support_level > level or record.grammar_level > level + 0.5:
-            continue
         current = best.get(record.target_lemma)
         rank = (record.difficulty, record.words, record.id)
         if current is None or rank < (current.difficulty, current.words, current.id):
             best[record.target_lemma] = record
-    ordered = sorted(best.values(), key=lambda r: (r.difficulty, r.target_lemma))
-    return ordered[:limit] if limit else ordered
+    return best
 
 
 def _card_file(name: str) -> str:

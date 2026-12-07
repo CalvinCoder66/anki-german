@@ -1,5 +1,10 @@
-import { currentLineIndex, lineStarts, singingPace } from "./lines";
-import { div, fullViewLines, HAN, lyricsView } from "./page";
+import {
+	currentLineIndex,
+	hasStudyText,
+	lineStarts,
+	singingPace,
+} from "./lines";
+import { div, fullViewLines, lyricsView } from "./page";
 import { song } from "./song";
 
 export let info: HTMLDivElement | null = null;
@@ -50,7 +55,8 @@ export function updateInfo(): void {
 		return;
 	}
 	placeInfo(info, view);
-	const han = current.lines.filter((l) => HAN.test(l)).length;
+	const german = current.lang === "de";
+	const han = current.lines.filter((l) => hasStudyText(l, current.lang)).length;
 	const timed = current.timedLines ?? 0;
 	const starts = lineStarts(current.starts, current.charTimes);
 	const line = currentLineIndex(starts, Spicetify.Player.getProgress());
@@ -66,11 +72,14 @@ export function updateInfo(): void {
 		infoRow("English", english[0] ?? "", english[1]),
 		infoRow(
 			"Known",
-			current.hanzi
-				? `${Math.round((1 - current.unknown.size / current.hanzi) * 100)}%`
+			current.total
+				? `${Math.round((1 - current.unknown.size / current.total) * 100)}%`
 				: "-",
 		),
-		infoRow("Pace", `${singingPace(current.lines, starts).toFixed(1)} chars/s`),
+		infoRow(
+			"Pace",
+			`${singingPace(current.lines, starts, current.lang).toFixed(1)} ${german ? "words" : "chars"}/s`,
+		),
 		infoRow("Line", `${Math.max(line + 1, 0)}/${current.lines.length}`),
 	];
 	const hints = div("sl-info-hints");
@@ -78,7 +87,7 @@ export function updateInfo(): void {
 		infoRow("Click a word", "meaning"),
 		infoRow("Double-click", "play line"),
 		infoRow("E", "English"),
-		infoRow("P", "pinyin"),
+		infoRow("P", german ? "base form" : "pinyin"),
 	);
 	info.replaceChildren(...rows, hints);
 	info.hidden = false;
