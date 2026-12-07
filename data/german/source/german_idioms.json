@@ -302,5 +302,21 @@
     "level": 4.0,
     "example": "Er wurde sofort erwischt – [Lügen haben kurze Beine].",
     "example_en": "He was caught straight away – lies don't get you far."
+  },
+  {
+    "phrase": "mit jemandem gehen die Pferde {durch}",
+    "meaning": "someone gets carried away, loses their temper or self-control",
+    "literal": "the horses bolt with someone",
+    "level": 4.5,
+    "example": "Tut mir leid, dass ich so laut geworden bin – da sind [die Pferde] [mit] mir [{durch}gegangen].",
+    "example_en": "Sorry I raised my voice – I got carried away."
+  },
+  {
+    "phrase": "sich von selbst verstehen",
+    "meaning": "to go without saying, to be self-evident",
+    "literal": "to understand itself by itself",
+    "level": 4.5,
+    "example": "„Hilfst du mir beim Umzug?“ – „Das [versteht sich] doch [von selbst]!“",
+    "example_en": "“Will you help me move?” – “That goes without saying!”"
   }
 ]
