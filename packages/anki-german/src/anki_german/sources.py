@@ -9,8 +9,9 @@ import json
 import re
 import urllib.request
 from collections.abc import Iterator
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
+from typing import TYPE_CHECKING
 
 from .config import (
     CORRECTIONS_PATH,
@@ -19,9 +20,14 @@ from .config import (
     GOETHE_FILES,
     KAIKKI_PATH,
     KAIKKI_URL,
+    SENTENCES_PATH,
     TATOEBA_DIR,
     TATOEBA_FILES,
+    WANTED_PATH,
 )
+
+if TYPE_CHECKING:
+    from .analysis import SentenceRecord
 
 
 @dataclass(frozen=True)
@@ -142,6 +148,27 @@ def load_corrections(path: Path = CORRECTIONS_PATH) -> Corrections:
         {int(sentence_id): text for sentence_id, text in data["translations"].items()},
         data["meanings"],
     )
+
+
+def load_sentences(
+    path: Path = SENTENCES_PATH, fixes: Corrections | None = None
+) -> list[SentenceRecord]:
+    """Graded sentences from `analyze`, with hand corrections applied."""
+    from .analysis import SentenceRecord
+
+    fixes = fixes or load_corrections()
+    with path.open(encoding="utf-8") as handle:
+        records = [SentenceRecord.from_dict(json.loads(line)) for line in handle]
+    return [
+        replace(r, english=fixes.translations.get(r.id, r.english))
+        for r in records
+        if r.id not in fixes.drop_sentences
+    ]
+
+
+def load_wanted(path: Path = WANTED_PATH) -> list[str]:
+    """Words picked in the Spotify lyrics view; `build` gives each its best sentence."""
+    return json.loads(path.read_text(encoding="utf-8")) if path.exists() else []
 
 
 def _read_sentences(path: Path) -> dict[int, str]:

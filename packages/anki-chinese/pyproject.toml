@@ -1,15 +1,13 @@
 [project]
 name = "anki-chinese"
 version = "0.1.0"
-description = "Mandarin/Cantonese Anki deck, song study, Spotify lyrics helper, and voiced tutor"
+description = "Mandarin/Cantonese Anki deck, song study, Spotify lyrics words, and voiced tutor"
 requires-python = ">=3.13"
 dependencies = [
     "anki-core",
     "pypinyin>=0.53.0",
     "ToJyutping>=0.3.0",
     "rjieba>=0.2.2",
-    "pystray>=0.19.5",
-    "pillow>=13.0.0",
 ]
 
 [project.scripts]

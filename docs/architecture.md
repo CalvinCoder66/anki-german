@@ -6,9 +6,9 @@
 
 | Path | Owns |
 | --- | --- |
-| `packages/anki-core` | Unified `anki` CLI, `check` runner, headless AnkiWeb sync, AnkiConnect, activation snapshots, MiniMax TTS, `claude` runner |
-| `packages/anki-chinese` | Chinese RSH deck builder, song planner, voiced tutor, Spotify helper |
-| `packages/anki-german` | German Tatoeba/CEFR deck, idioms, and topic decks |
+| `packages/anki-core` | Unified `anki` CLI, `check` runner, headless AnkiWeb sync, AnkiConnect, activation snapshots, MiniMax TTS, `claude` runner, Spotify helper server (`anki spotify`) |
+| `packages/anki-chinese` | Chinese RSH deck builder, song planner, voiced tutor, Chinese Spotify lyrics |
+| `packages/anki-german` | German Tatoeba/CEFR deck, idioms, topic decks, German Spotify lyrics |
 | `apps/spotify-addon` | Spicetify extension (Biome, Vitest, esbuild) |
 
 ## Sync
@@ -24,7 +24,8 @@ Encrypted in `secrets.sops.yaml` and injected with `sops exec-env secrets.sops.y
 
 | Variable | Used by | Purpose |
 | --- | --- | --- |
-| `MINIMAX_API_KEY` | `anki_core.minimax` | Mandarin sentence audio and tutor streaming |
+| `MINIMAX_API_KEY` | `anki_core.minimax` | Mandarin sentence audio, tutor streaming, German lyric pronunciation |
+| `MINIMAX_GERMAN_VOICE_ID` | `anki_german.spotify` | Optional German voice (default `German_FriendlyMan`) |
 | `ANKIWEB_USERNAME` | `anki_core.anki_sync` | Headless AnkiWeb sync when Desktop is closed |
 | `ANKIWEB_PASSWORD` | `anki_core.anki_sync` | Headless AnkiWeb sync when Desktop is closed |
 | `ANKIWEB_ENDPOINT` | `anki_core.anki_sync` | Optional custom Anki sync server URL |

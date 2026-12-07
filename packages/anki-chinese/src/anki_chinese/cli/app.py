@@ -96,14 +96,12 @@ def create_app(runtime: AppRuntime | None = None) -> typer.Typer:
         no_args_is_help=True,
     )
 
-    from ..spotify.cli import register as register_spotify
     from ..tutor.cli import register as register_tutor
     from . import activate, audio, build, card, doctor, songs, status, sync
 
     for module in (sync, audio, build, status, doctor, card, songs, activate):
         module.register(app, active_runtime)
     register_tutor(app)
-    register_spotify(app)
 
     return app
 

@@ -149,6 +149,46 @@ def load_nlp() -> Language:
     return spacy.load("de_core_news_sm", disable=["ner"])
 
 
+_ARTICLES = {"Masc": "der", "Fem": "die", "Neut": "das"}
+
+
+@dataclass(frozen=True)
+class LineWord:
+    """One word of a free-standing line, such as a song lyric, in reading order."""
+
+    text: str
+    lemma: str  # both parts of a split separable verb share it ("rufst … an" -> anrufen)
+    learnable: bool  # a word a card could teach, under the same rules as deck targets
+    article: str = ""  # der/die/das for a noun, when the parser knows its gender
+
+
+def analyze_line(
+    line: str,
+    nlp: Language,
+    headwords: frozenset[str] = frozenset(),
+    names: frozenset[str] = frozenset(),
+) -> list[LineWord]:
+    """Every word of ``line`` (punctuation dropped) with the lemma the deck would use."""
+    doc = nlp(line)
+    parsed = _parse(SentencePair(0, line, ""), doc, headwords)
+    unit_of = {i: unit for unit in _units(parsed, {}, set(), names) for i in unit.indices}
+    words: list[LineWord] = []
+    for index, (token, parsed_token) in enumerate(zip(doc, parsed.tokens, strict=True)):
+        if not any(c.isalnum() for c in token.text):
+            continue
+        unit = unit_of.get(index)
+        gender = token.morph.get("Gender", []) if token.pos_ == "NOUN" else []
+        words.append(
+            LineWord(
+                text=token.text,
+                lemma=unit.lemma if unit else parsed_token.lemma,
+                learnable=unit is not None,
+                article=_ARTICLES.get(gender[0], "") if gender else "",
+            )
+        )
+    return words
+
+
 def is_candidate(german: str) -> bool:
     """Short conversational sentences: 4-14 words, addressed to or from a person."""
     words = len(german.split())

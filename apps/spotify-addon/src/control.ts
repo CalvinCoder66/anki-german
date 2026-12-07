@@ -2,7 +2,8 @@ import { selfTest, status } from "./checks";
 import { guarded, HELPER, post, RETRY_MS } from "./helper-api";
 import { info } from "./info";
 import { jumpTo } from "./input";
-import { fullViewLines, HAN, LINE_TEXT, reactText } from "./page";
+import { hasStudyText } from "./lines";
+import { fullViewLines, LINE_TEXT, reactText } from "./page";
 import { closePanel, openPanel, panel } from "./panel";
 import {
 	englishOn,
@@ -73,7 +74,7 @@ const ACTIONS: Record<string, (a: Record<string, unknown>) => unknown> = {
 			.filter((el) => !el.closest('[data-testid="lyrics-npv-section"]'))
 			.map((el) => ({
 				index: lineIndexOf(el, current),
-				ownHan: HAN.test(reactText(el)),
+				ownText: hasStudyText(reactText(el), current.lang),
 				hasBox: Boolean(el.querySelector(":scope > .sl-line")),
 				tracked: rendered.has(el),
 				connected: el.isConnected,
@@ -107,7 +108,11 @@ const ACTIONS: Record<string, (a: Record<string, unknown>) => unknown> = {
 		const res = await fetch(`${HELPER}/api/sound`, {
 			method: "POST",
 			headers: { "Content-Type": "application/json" },
-			body: JSON.stringify({ text: a.text, pinyin: a.pinyin ?? "" }),
+			body: JSON.stringify({
+				text: a.text,
+				pinyin: a.pinyin ?? "",
+				lang: song?.lang ?? "zh",
+			}),
 		});
 		return { status: res.status, bytes: (await res.blob()).size };
 	},

@@ -1,7 +1,7 @@
 import { report } from "./helper-api";
 import { info } from "./info";
-import { currentLineIndex, lineStarts } from "./lines";
-import { fullViewLines, HAN, LINE_TEXT, reactText } from "./page";
+import { currentLineIndex, hasStudyText, lineStarts } from "./lines";
+import { fullViewLines, LINE_TEXT, reactText } from "./page";
 import { closePanel, openPanel, panel } from "./panel";
 import { renderMisses, shownKey, toggleEnglish, togglePinyin } from "./render";
 import { song } from "./song";
@@ -82,7 +82,7 @@ export async function selfTest(): Promise<Record<string, boolean | string>> {
 	const bare = [...document.querySelectorAll<HTMLElement>(LINE_TEXT)].filter(
 		(el) =>
 			!el.closest('[data-testid="lyrics-npv-section"]') &&
-			HAN.test(reactText(el)) &&
+			hasStudyText(reactText(el), song?.lang ?? "zh") &&
 			!el.querySelector(":scope > .sl-line"),
 	);
 	const sizes = new Set(lines.map((b) => getComputedStyle(b).fontSize));
