@@ -37,14 +37,12 @@ uv run anki chinese activate undo latest --confirm
 
 ## Spotify lyrics
 
-The add-on shows nothing without its helper (tray icon with Stop). Lyrics and words need no Anki; recall and **Start learning** need Anki open, English needs `claude` on PATH. Run it by hand, or once create a hidden Startup shortcut from the repo root in PowerShell so it starts at login:
+The add-on shows nothing without its helper (tray icon with Stop). Lyrics and words need no Anki; recall and **Start learning** need Anki open, English needs `claude` on PATH. Run it by hand with `uv run anki chinese spotify serve`, or have Windows start it whenever Spotify starts. It then exits when Spotify closes, re-applies Spicetify after a Spotify update, and logs to `data/chinese/state/spotify_helper.log`.
+
+Once, in an administrator PowerShell at the repo root (it also turns on Windows' record of program starts, which the task's trigger reads):
 
 ```bash
-uv run anki chinese spotify serve
-```
-
-```powershell
-$s = (New-Object -ComObject WScript.Shell).CreateShortcut((Join-Path ([Environment]::GetFolderPath('Startup')) 'Spotify lyrics helper.lnk')); $s.TargetPath = "$PWD\.venv\Scripts\pythonw.exe"; $s.Arguments = '-m anki_core.cli chinese spotify serve'; $s.WorkingDirectory = "$PWD"; $s.Save()
+uv run anki chinese spotify install
 ```
 
 English is cached per song. Claude translates only the uncached songs of the playing playlist (checked once a day) or a song whose **Translate** button you press in the info box. A line NetEase does not time keeps Spotify's line highlight.
