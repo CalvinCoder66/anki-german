@@ -3,7 +3,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { translate, watchTrack } from "./loading";
 import { song } from "./song";
 
-function playing(uri: string, translated: boolean): string[] {
+const NIGHT_WIND = { lines: [{ en: "night wind", note: "", meanings: [] }] };
+
+function playing(
+	uri: string,
+	translated: boolean,
+	translation: object = NIGHT_WIND,
+): string[] {
 	const posted: string[] = [];
 	vi.stubGlobal("Spicetify", {
 		Player: { data: { item: { uri, name: "歌" } }, getProgress: () => 0 },
@@ -24,11 +30,11 @@ function playing(uri: string, translated: boolean): string[] {
 						lines: [[]],
 						unknown: "",
 						notInDeck: "",
-						hanzi: 4,
+						total: 4,
 						translated,
 					}
 				: path === "/api/translation"
-					? { lines: [{ en: "night wind", note: "", meanings: [] }] }
+					? translation
 					: { source: null };
 		return new Response(JSON.stringify(body));
 	});
@@ -69,5 +75,21 @@ describe("song English", () => {
 		await settle();
 		await vi.waitFor(() => expect(song?.translation).toBeDefined());
 		expect(posted).toContain("/api/translation");
+	});
+
+	it("takes the dictionary forms a translation corrects", async () => {
+		const corrected = [[{ text: "Lass", pinyin: "loslassen", chars: [] }]];
+		playing("spotify:track:de", false, {
+			...NIGHT_WIND,
+			words: corrected,
+			unknown: ["loslassen"],
+			notInDeck: [],
+			total: 1,
+		});
+		watchTrack();
+		await settle();
+		if (song) await translate(song);
+		expect(song?.words).toEqual(corrected);
+		expect([...(song?.unknown ?? [])]).toEqual(["loslassen"]);
 	});
 });
