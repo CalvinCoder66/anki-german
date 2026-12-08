@@ -30,7 +30,7 @@ export function addStyles(): void {
 .sl-en { font-size: 0.5em; font-weight: 400; opacity: 0.85; margin-top: 0.15em; }
 .sl-note { font-size: 0.85em; opacity: 0.75; }
 .sl-panel { position: fixed; z-index: 10000; max-width: 320px; background: #282828; color: #fff;
-  border-radius: 8px; padding: 12px 14px; font: 14px/1.5 sans-serif; box-shadow: 0 8px 24px rgba(0,0,0,.5); }
+  border-radius: 8px; padding: 12px 14px; font: 14px/1.5 Arial, "Liberation Sans", sans-serif; box-shadow: 0 8px 24px rgba(0,0,0,.5); }
 .sl-panel-word { font-size: 24px; font-weight: 600; font-family: "SimplifiedLyricsHan", sans-serif; }
 .sl-panel-pinyin { color: #b3b3b3; margin-left: 8px; font-size: 15px; }
 .sl-panel-row { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin-top: 8px; }
@@ -44,7 +44,7 @@ export function addStyles(): void {
 .sl-panel .sl-play:hover { border-color: #fff; }
 .sl-panel .sl-play:focus-visible { outline: 2px solid #fff; outline-offset: 1px; }
 .sl-panel-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.sl-panel-head .sl-panel-word { font-size: 20px; min-width: 0; overflow-wrap: anywhere; }
+.sl-panel-head .sl-panel-word { font-family: Arial, "Liberation Sans", sans-serif; font-size: 20px; min-width: 0; overflow-wrap: anywhere; }
 .sl-panel-level { margin-left: auto; padding-left: 12px; color: #b3b3b3; font-size: 12px; white-space: nowrap; }
 .sl-panel-gloss { margin-top: 6px; }
 .sl-panel-foot { display: flex; align-items: center; gap: 8px; margin-top: 10px; }

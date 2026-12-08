@@ -129,7 +129,9 @@ class GermanLyrics:
         changed = False
         for words, line in zip(song.words, lines, strict=True):
             row: list[Word] = []
-            for word, form in zip(words, line.forms or ("",) * len(words), strict=True):
+            # A translation cached before the parser split the line differently fixes nothing.
+            forms = line.forms if len(line.forms) == len(words) else ("",) * len(words)
+            for word, form in zip(words, forms, strict=True):
                 current = word.entry
                 wanted = (
                     bool(form)

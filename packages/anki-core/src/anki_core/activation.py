@@ -562,14 +562,24 @@ def import_new_cards_first(
     client: ImportClient, key: str, package: Path, *, tag: str, backup_dir: Path, model_name: str
 ) -> StartResult:
     """Import the note for ``key`` and move its new cards to the front. The snapshot
-    comes first, so undo can delete the note even if Anki fails after the import."""
+    names the imported note as soon as Anki shows it, so undo deletes that note and
+    never another one with the same key."""
     snapshot_path = _write_start_snapshot(
         backup_dir, key, tag=tag, model_name=model_name, note=None, positions={}
     )
-    client.import_package(package)
+    try:
+        client.import_package(package)
+    except BaseException:
+        snapshot_path.unlink()
+        raise
     note = client.find_notes_by_chars([key]).get(key)
-    positions = client.new_card_positions(list(note.card_ids)) if note else {}
-    if note is None or not positions:
+    if note is None:
+        raise RuntimeError(f"Anki imported {package} but shows no note for {key!r}.")
+    data = json.loads(snapshot_path.read_text(encoding="utf-8"))
+    data.update(note_ids=list(note.note_ids), card_ids=list(note.card_ids))
+    snapshot_path.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+    positions = client.new_card_positions(list(note.card_ids))
+    if not positions:
         raise RuntimeError(f"Anki imported {package} but shows no new card for {key!r}.")
     moved = _move_to_front(client, note, positions, tag)
     return StartResult(found=True, moved_card_ids=moved, snapshot_path=snapshot_path)
@@ -587,9 +597,6 @@ def undo_new_cards_first(
     key = snapshot.found_chars[0] if snapshot.found_chars else ""
     imported = bool(data.get("imported"))
     note_ids, card_ids = snapshot.note_ids, snapshot.card_ids
-    if imported:
-        note = client.find_notes_by_chars([key]).get(key)
-        note_ids, card_ids = (note.note_ids, note.card_ids) if note else ((), ())
     previous = {int(card): int(due) for card, due in data["previous_positions"].items()}
     current = client.new_card_positions(list(card_ids))
     reviewed = tuple(card for card in card_ids if card not in current)

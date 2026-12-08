@@ -6,7 +6,7 @@ from pathlib import Path
 import genanki
 import pytest
 
-from anki_core.activation import latest_start_snapshot, undo_new_cards_first
+from anki_core.activation import SnapshotError, latest_start_snapshot, undo_new_cards_first
 from anki_core.ankiconnect import LiveNoteCards
 from anki_core.spotify.server import Helper
 from anki_core.spotify.translate import LineTranslation, Translator
@@ -158,6 +158,23 @@ def test_a_card_added_just_before_anki_closed_can_still_be_undone(tmp_path: Path
     assert anki.notes == {}
 
 
+def test_undo_never_deletes_a_note_the_start_did_not_add(tmp_path: Path) -> None:
+    anki = FakeAnki({})
+
+    def import_fails(path: Path) -> None:
+        raise RuntimeError("Anki closed")
+
+    anki.import_package = import_fails
+    with pytest.raises(RuntimeError, match="Anki closed"):
+        _learn(anki, "anrufen", tmp_path, _sentence("anrufen"))
+    anki.notes["anrufen"] = (7, {70: 5})  # a later `anki german build` adds it
+
+    with pytest.raises(SnapshotError):
+        undo_new_cards_first(anki, latest_start_snapshot(tmp_path / "backups"),
+                             backup_dir=tmp_path / "backups")
+    assert anki.notes == {"anrufen": (7, {70: 5})}
+
+
 def test_a_word_with_no_sentence_adds_nothing(tmp_path: Path) -> None:
     anki = FakeAnki({})
 
@@ -236,3 +253,13 @@ def test_a_word_that_is_not_vocabulary_still_shows_its_meaning(
     assert von["gloss"] == "from; of; by"
     assert von["chars"] == []  # a meaning only: nothing to start learning
     assert "von" not in song["unknown"]
+
+
+def test_a_translation_cached_for_an_older_word_split_keeps_the_words(
+    reader: LineReader, tmp_path: Path
+) -> None:
+    helper = _helper(reader, tmp_path, [])
+    song = helper._song(helper.song(["Halt meine Hand fest"], lang="de")["key"])
+    stale = LineTranslation("", "", ("",), ("festhalten",))  # one form for four words
+
+    assert helper.languages["de"].translated(song, [stale]) is None

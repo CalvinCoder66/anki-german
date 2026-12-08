@@ -52,11 +52,11 @@ def learn_word(
         return ("started", started.snapshot_path) if started.moved_card_ids else ("already", None)
     if sentence is None:
         return "no-sentence", None
-    wanted = load_wanted(wanted_path)
-    if lemma not in wanted:
-        save_wanted([*wanted, lemma], wanted_path)
     package = build_deck([sentence], work_dir / "german_spotify_word.apkg", meanings)
     added = import_new_cards_first(
         client, lemma, package, tag=TAG, backup_dir=backup_dir, model_name=MODEL_NAME
     )
+    wanted = load_wanted(wanted_path)
+    if lemma not in wanted:
+        save_wanted([*wanted, lemma], wanted_path)
     return "added", added.snapshot_path
