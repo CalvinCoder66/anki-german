@@ -55,6 +55,15 @@ Build and deploy the Spicetify extension from `apps/spotify-addon/` (reloads ins
 cd apps/spotify-addon && npm ci && npm run deploy
 ```
 
+### Checking the add-on
+
+Agents verify add-on changes themselves, both ways, before asking for a look:
+
+| Check | What it covers |
+| --- | --- |
+| `npm run check` (part of `uv run check` and CI) | Unit tests in happy-dom, plus `*.browser.test.ts` in headless Chromium for layout, which happy-dom cannot measure. Each browser test saves a screenshot to look at, in a gitignored `__screenshots__` folder beside it. |
+| `uv run anki spotify control selftest` | The same layout checks (`panelLayoutProblems` in `checks.ts`) inside the running Spotify. Other actions (`play`, `word`, `state`, ...) are listed in `ACTIONS` in `control.ts`; `style` measures computed CSS in Spotify, for example `control style '{"selector": ".sl-panel", "props": "width,font-size"}'`. |
+
 ## Voiced tutor
 
 ```bash

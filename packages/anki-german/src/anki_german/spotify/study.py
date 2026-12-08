@@ -30,15 +30,23 @@ class Entry:
 @dataclass(frozen=True)
 class Word:
     text: str
-    base: str = ""  # the dictionary form, shown above the word when it differs
-    entries: tuple[Entry, ...] = ()  # one entry for a word a card could teach
+    entry: Entry | None = None  # for a word a card could teach
+    gloss: str = ""  # the meaning of a word no card teaches, such as "von"
+
+    @property
+    def base(self) -> str:
+        """The dictionary form, shown above the word when it differs."""
+        lemma = self.entry.lemma if self.entry else ""
+        return lemma if lemma.lower() != self.text.lower() else ""
 
     def to_json(self) -> dict[str, Any]:
         """The add-on's word shape: ``pinyin`` is the reading row, ``chars`` the units."""
+        e = self.entry
         return {
             "text": self.text,
             "pinyin": self.base,
-            "chars": [{"char": e.lemma, "pinyin": e.label, "gloss": e.gloss} for e in self.entries],
+            "chars": [{"char": e.lemma, "pinyin": e.label, "gloss": e.gloss}] if e else [],
+            "gloss": self.gloss,
         }
 
 
@@ -72,12 +80,16 @@ class LineReader:
 
     def read(self, line: str) -> list[Word]:
         return [
-            self.word(w.text, w.lemma, w.article) if w.learnable else Word(w.text)
+            self.word(w.text, w.lemma, w.article)
+            if w.learnable
+            else Word(w.text, gloss=short_gloss(self.meaning(w.lemma)))
             for w in analyze_line(line, self.nlp, self.headwords, self.names)
         ]
 
+    def meaning(self, lemma: str) -> str:
+        return _lookup(lemma, self.meanings, whole=True) or _lookup(lemma, self.meanings)
+
     def word(self, text: str, lemma: str, article: str = "") -> Word:
-        gloss = _lookup(lemma, self.meanings, whole=True) or _lookup(lemma, self.meanings)
+        gloss = self.meaning(lemma)
         article = article if lemma[:1].isupper() else ""  # the parser can tag "Hör" a noun
-        entry = Entry(lemma, article, self.levels.level(lemma), short_gloss(gloss))
-        return Word(text, lemma if lemma.lower() != text.lower() else "", (entry,))
+        return Word(text, Entry(lemma, article, self.levels.level(lemma), short_gloss(gloss)))

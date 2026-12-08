@@ -483,6 +483,10 @@ class NewCardClient(Protocol):
     def delete_notes(self, note_ids: list[int]) -> None: ...
 
 
+class ImportClient(NewCardClient, Protocol):
+    def import_package(self, path: Path) -> None: ...
+
+
 @dataclass(frozen=True)
 class StartResult:
     found: bool
@@ -493,31 +497,23 @@ class StartResult:
 @dataclass(frozen=True)
 class StartUndoResult:
     key: str
+    imported: bool
     restored_card_ids: tuple[int, ...]
     reviewed_card_ids: tuple[int, ...]
     deleted_note_ids: tuple[int, ...]
     snapshot_path: Path
 
 
-def activate_new_cards_first(
-    client: NewCardClient,
+def _write_start_snapshot(
+    backup_dir: Path,
     key: str,
     *,
     tag: str,
-    backup_dir: Path,
     model_name: str,
-    imported: bool = False,
-) -> StartResult:
-    """Move a note's new cards to the front of the new queue (position 0), so the
-    next study session shows them. Other cards keep their positions. ``imported``
-    marks a note this operation just added, which undo deletes instead of moving."""
-    note = client.find_notes_by_chars([key]).get(key)
-    if note is None:
-        return StartResult(found=False, moved_card_ids=(), snapshot_path=None)
-    positions = client.new_card_positions(list(note.card_ids))
-    if not positions:
-        return StartResult(found=True, moved_card_ids=(), snapshot_path=None)
-    snapshot_path = _write_snapshot(
+    note: LiveNoteCards | None,
+    positions: dict[int, int],
+) -> Path:
+    return _write_snapshot(
         backup_dir,
         "start_undo",
         {
@@ -526,34 +522,78 @@ def activate_new_cards_first(
             "model_name": model_name,
             "tag": tag,
             "found_chars": [key],
-            "note_ids": list(note.note_ids),
+            "note_ids": list(note.note_ids) if note else [],
             "card_ids": sorted(positions),
             "previous_positions": {str(card): due for card, due in positions.items()},
-            "imported": imported,
+            "imported": note is None,
         },
     )
+
+
+def _move_to_front(
+    client: NewCardClient, note: LiveNoteCards, positions: dict[int, int], tag: str
+) -> tuple[int, ...]:
     for card_id in sorted(positions):
         client.set_new_card_position(card_id, 0)
     if tag:
         client.add_tags(list(note.note_ids), tag)
-    return StartResult(
-        found=True, moved_card_ids=tuple(sorted(positions)), snapshot_path=snapshot_path
+    return tuple(sorted(positions))
+
+
+def activate_new_cards_first(
+    client: NewCardClient, key: str, *, tag: str, backup_dir: Path, model_name: str
+) -> StartResult:
+    """Move a note's new cards to the front of the new queue (position 0), so the
+    next study session shows them. Other cards keep their positions."""
+    note = client.find_notes_by_chars([key]).get(key)
+    if note is None:
+        return StartResult(found=False, moved_card_ids=(), snapshot_path=None)
+    positions = client.new_card_positions(list(note.card_ids))
+    if not positions:
+        return StartResult(found=True, moved_card_ids=(), snapshot_path=None)
+    snapshot_path = _write_start_snapshot(
+        backup_dir, key, tag=tag, model_name=model_name, note=note, positions=positions
     )
+    moved = _move_to_front(client, note, positions, tag)
+    return StartResult(found=True, moved_card_ids=moved, snapshot_path=snapshot_path)
+
+
+def import_new_cards_first(
+    client: ImportClient, key: str, package: Path, *, tag: str, backup_dir: Path, model_name: str
+) -> StartResult:
+    """Import the note for ``key`` and move its new cards to the front. The snapshot
+    comes first, so undo can delete the note even if Anki fails after the import."""
+    snapshot_path = _write_start_snapshot(
+        backup_dir, key, tag=tag, model_name=model_name, note=None, positions={}
+    )
+    client.import_package(package)
+    note = client.find_notes_by_chars([key]).get(key)
+    positions = client.new_card_positions(list(note.card_ids)) if note else {}
+    if note is None or not positions:
+        raise RuntimeError(f"Anki imported {package} but shows no new card for {key!r}.")
+    moved = _move_to_front(client, note, positions, tag)
+    return StartResult(found=True, moved_card_ids=moved, snapshot_path=snapshot_path)
 
 
 def undo_new_cards_first(
     client: NewCardClient, snapshot_path: Path, *, backup_dir: Path
 ) -> StartUndoResult:
-    """Reverse ``activate_new_cards_first``: cards still new go back to their old
-    positions, or an imported note is deleted. Reviewed cards are left alone."""
+    """Reverse a start: cards still new go back to their old positions, or an
+    imported note is deleted. Reviewed cards are left alone."""
     snapshot = load_snapshot(snapshot_path)
     if snapshot.operation != "start_new_cards":
         raise SnapshotError(f"'{snapshot.filename}' is not a start-learning snapshot.")
     data = json.loads(snapshot_path.read_text(encoding="utf-8"))
+    key = snapshot.found_chars[0] if snapshot.found_chars else ""
+    imported = bool(data.get("imported"))
+    note_ids, card_ids = snapshot.note_ids, snapshot.card_ids
+    if imported:
+        note = client.find_notes_by_chars([key]).get(key)
+        note_ids, card_ids = (note.note_ids, note.card_ids) if note else ((), ())
     previous = {int(card): int(due) for card, due in data["previous_positions"].items()}
-    current = client.new_card_positions(list(snapshot.card_ids))
-    reviewed = tuple(card for card in snapshot.card_ids if card not in current)
-    delete = bool(data.get("imported")) and not reviewed
+    current = client.new_card_positions(list(card_ids))
+    reviewed = tuple(card for card in card_ids if card not in current)
+    deleted = note_ids if imported and not reviewed else ()
     undo_path = _write_snapshot(
         backup_dir,
         "start_restore",
@@ -563,26 +603,27 @@ def undo_new_cards_first(
             "model_name": snapshot.model_name,
             "undoes": snapshot.filename,
             "found_chars": list(snapshot.found_chars),
-            "note_ids": list(snapshot.note_ids),
-            "card_ids": list(snapshot.card_ids),
+            "note_ids": list(note_ids),
+            "card_ids": list(card_ids),
             "positions_before_undo": {str(card): due for card, due in current.items()},
-            "deleted_note_ids": list(snapshot.note_ids) if delete else [],
+            "deleted_note_ids": list(deleted),
         },
     )
-    if delete:
-        client.delete_notes(list(snapshot.note_ids))
-        restored: tuple[int, ...] = ()
+    restored: tuple[int, ...] = ()
+    if deleted:
+        client.delete_notes(list(deleted))
     else:
-        restored = tuple(card for card in snapshot.card_ids if card in current)
+        restored = tuple(card for card in card_ids if card in current and card in previous)
         for card_id in restored:
             client.set_new_card_position(card_id, previous[card_id])
-        if snapshot.tag:
-            client.remove_tags(list(snapshot.note_ids), snapshot.tag)
+        if snapshot.tag and note_ids:
+            client.remove_tags(list(note_ids), snapshot.tag)
     return StartUndoResult(
-        key=snapshot.found_chars[0] if snapshot.found_chars else "",
+        key=key,
+        imported=imported,
         restored_card_ids=restored,
         reviewed_card_ids=reviewed,
-        deleted_note_ids=snapshot.note_ids if delete else (),
+        deleted_note_ids=deleted,
         snapshot_path=undo_path,
     )
 

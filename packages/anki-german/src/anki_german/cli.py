@@ -136,10 +136,11 @@ def undo_start(
         resolve_snapshot,
         undo_new_cards_first,
     )
-    from anki_core.ankiconnect import AnkiConnectClient, AnkiConnectError
+    from anki_core.ankiconnect import AnkiConnectError
 
-    from .config import BACKUP_DIR, MODEL_NAME, WANTED_PATH
-    from .sources import load_wanted
+    from .config import BACKUP_DIR
+    from .sources import load_wanted, save_wanted
+    from .spotify.learn import anki_client
 
     try:
         path = (
@@ -147,15 +148,11 @@ def undo_start(
             if snapshot == "latest"
             else resolve_snapshot(BACKUP_DIR, snapshot).path
         )
-        client = AnkiConnectClient(
-            model_name=MODEL_NAME, field_name="Key", activation_template="Reading"
-        )
-        result = undo_new_cards_first(client, path, backup_dir=BACKUP_DIR)
+        result = undo_new_cards_first(anki_client(), path, backup_dir=BACKUP_DIR)
     except (SnapshotError, AnkiConnectError) as error:
         raise typer.BadParameter(str(error)) from None
-    if result.deleted_note_ids:
-        wanted = [w for w in load_wanted() if w != result.key]
-        WANTED_PATH.write_text(json.dumps(wanted, ensure_ascii=False, indent=2) + "\n", "utf-8")
+    if result.imported and not result.reviewed_card_ids:
+        save_wanted([w for w in load_wanted() if w != result.key])
         typer.echo(
             f"Deleted the card added for {result.key!r} and dropped it from the wanted list."
         )

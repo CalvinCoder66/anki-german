@@ -66,14 +66,14 @@ class ChineseLyrics:
     def summary(self, lines: list[str], words: list[list[Word]]) -> dict[str, Any]:
         hanzi = song_hanzi(lines)
         try:
-            unknown = "".join(sorted(hanzi - self._known()))
+            unknown = sorted(hanzi - self._known())
         except tutor.KnownUnavailableError as error:
             # Known characters only mark words; the lyrics still load without them.
             print(f"known characters unavailable: {error}", file=sys.stderr, flush=True)
-            unknown = ""
+            unknown = []
         return {
             "unknown": unknown,
-            "notInDeck": "".join(sorted(hanzi - self._in_deck())),
+            "notInDeck": sorted(hanzi - self._in_deck()),
             "total": len(hanzi),
         }
 
@@ -90,9 +90,15 @@ class ChineseLyrics:
             raise ValueError("that word is not in a song you opened")
         return text
 
-    def memory(self, text: str, opened: list[Song]) -> dict[str, Any]:
-        found = self._recall(list(dict.fromkeys(self._from_a_song(text, opened))))
-        return {char: asdict(recall) for char, recall in found.items()}
+    def _char_from_a_song(self, char: str, opened: list[Song]) -> str:
+        if not is_hanzi(char):
+            raise ValueError("send exactly one Chinese character")
+        if not any(char in line for song in opened for line in song.lines):
+            raise ValueError("that character is not in a song you opened")
+        return char
+
+    def memory(self, units: list[str], opened: list[Song]) -> dict[str, CardRecall]:
+        return self._recall(list(dict.fromkeys(self._char_from_a_song(u, opened) for u in units)))
 
     def sound(self, text: str, reading: str, opened: list[Song]) -> Path:
         path = sound_file(self._from_a_song(text, opened), reading, self.sounds_dir)
@@ -100,15 +106,11 @@ class ChineseLyrics:
             raise ValueError("no recording of that word")
         return path
 
-    def learn(self, unit: str, opened: list[Song]) -> dict[str, Any]:
-        if not is_hanzi(unit):
-            raise ValueError("send exactly one Chinese character")
-        if not any(unit in line for song in opened for line in song.lines):
-            raise ValueError("that character is not in a song you opened")
-        outcome, snapshot = self._learn(unit)
+    def learn(self, unit: str, opened: list[Song]) -> tuple[str, Path | None]:
+        outcome, snapshot = self._learn(self._char_from_a_song(unit, opened))
         if outcome == "started":
             self._refresh_known()
-        return {"char": unit, "outcome": outcome, "snapshot": str(snapshot) if snapshot else None}
+        return outcome, snapshot
 
 
 def _known_from(load: Callable[[], tutor.KnownCharacters]) -> Callable[[], frozenset[str]]:

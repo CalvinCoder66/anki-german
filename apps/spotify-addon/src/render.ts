@@ -3,11 +3,11 @@ import {
 	charSpans,
 	charStartTimes,
 	currentLineIndex,
+	HAN,
 	hasStudyText,
 	lineStarts,
 	phraseGroups,
 	sungCount,
-	sungUnits,
 	syllables,
 	type WordInfo,
 	wordGaps,
@@ -16,7 +16,6 @@ import {
 	convertNode,
 	convertTree,
 	fullViewLines,
-	HAN,
 	LINE_TEXT,
 	lineTextFor,
 	lyricsView,
@@ -137,7 +136,7 @@ function render(el: HTMLElement): void {
 			const before = space < 0 ? gap : gap.slice(gap.search(/\S*$/));
 			if (after) (i > 0 ? (phraseOf.get(i - 1) ?? box) : phrase).append(after);
 			if (before) phrase.append(before);
-			span.appendChild(germanWord(word, current.unknown, i));
+			span.appendChild(germanWord(word, current.unknown));
 			phrase.appendChild(span);
 			return;
 		}
@@ -175,16 +174,11 @@ function render(el: HTMLElement): void {
 }
 
 /** A German word is highlighted whole; its dictionary form shows above it. */
-function germanWord(
-	word: WordInfo,
-	unknown: ReadonlySet<string>,
-	index: number,
-): HTMLElement {
+function germanWord(word: WordInfo, unknown: ReadonlySet<string>): HTMLElement {
 	const ch = document.createElement("span");
 	ch.textContent = word.text;
 	ch.classList.add("sl-c");
 	ch.dataset.py = word.pinyin;
-	ch.dataset.i = String(index);
 	if (word.chars.some((c) => unknown.has(c.char))) ch.classList.add("sl-new");
 	return ch;
 }
@@ -285,11 +279,7 @@ export function highlightSung(): void {
 	const progress = Spicetify.Player.getProgress();
 	const starts = lineStarts(current.starts, current.charTimes);
 	const line = currentLineIndex(starts, progress);
-	const count = sungUnits(
-		current.lines[line] ?? "",
-		current.words[line],
-		current.lang,
-	);
+	const count = current.lines[line]?.match(new RegExp(HAN, "g"))?.length ?? 0;
 	const charStarts = charStartTimes(current.charTimes?.[line], count);
 	const sung = sungCount(charStarts, progress);
 	const key = `${line}:${sung}:${rendered.size}`;

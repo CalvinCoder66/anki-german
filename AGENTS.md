@@ -10,6 +10,7 @@ Checks: `uv run check` (runs ruff, ty, pytest, song verification, and Spotify ad
 | Architecture, sync, secrets, Anki IDs | [Architecture](docs/architecture.md) |
 | Chinese workflows | [Chinese deck](docs/chinese.md) |
 | German deck | [German deck](docs/german.md) |
+| Checking Spotify add-on changes | [Checking the add-on](docs/chinese.md#checking-the-add-on) |
 | Lyric curation policy | [Study target policy](docs/decisions/study-target-policy.md) |
 
 ## Guardrails

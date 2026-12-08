@@ -24,6 +24,7 @@ class FakeAnki:
         self.reviewed: set[int] = set()
         self.tags: dict[int, str] = {}
         self.imported: list[tuple[str, str]] = []  # (Key field, GUID) of each imported note
+        self.down_after_import = False
 
     def find_notes_by_chars(self, chars: list[str]) -> dict[str, LiveNoteCards]:
         return {
@@ -36,6 +37,8 @@ class FakeAnki:
         return {card: due for _, cards in self.notes.values() for card, due in cards.items()}
 
     def new_card_positions(self, card_ids: list[int]) -> dict[int, int]:
+        if self.imported and self.down_after_import:
+            raise RuntimeError("Anki closed")
         positions = self._positions()
         return {c: positions[c] for c in card_ids if c in positions and c not in self.reviewed}
 
@@ -141,6 +144,20 @@ def test_a_word_without_a_card_gets_one_from_its_tatoeba_sentence(tmp_path: Path
     assert anki.notes == {}
 
 
+def test_a_card_added_just_before_anki_closed_can_still_be_undone(tmp_path: Path) -> None:
+    anki = FakeAnki({})
+    anki.down_after_import = True
+
+    with pytest.raises(RuntimeError, match="Anki closed"):
+        _learn(anki, "anrufen", tmp_path, _sentence("anrufen"))
+    anki.down_after_import = False
+
+    snapshot = latest_start_snapshot(tmp_path / "backups")
+    result = undo_new_cards_first(anki, snapshot, backup_dir=tmp_path / "backups")
+    assert result.deleted_note_ids == (99,)
+    assert anki.notes == {}
+
+
 def test_a_word_with_no_sentence_adds_nothing(tmp_path: Path) -> None:
     anki = FakeAnki({})
 
@@ -152,11 +169,12 @@ def test_a_word_with_no_sentence_adds_nothing(tmp_path: Path) -> None:
 @pytest.fixture(scope="module")
 def reader() -> LineReader:
     levels = LemmaLevels({"anrufen": 1.0, "Nacht": 1.0, "lassen": 1.0, "festhalten": 3.0})
-    return LineReader(load_nlp(), {"Nacht": "night"}, frozenset(), frozenset(), levels)
+    meanings = {"Nacht": "night", "von": "from; of; by"}
+    return LineReader(load_nlp(), meanings, frozenset(), frozenset(), levels)
 
 
 def _helper(reader: LineReader, tmp_path: Path, started: list[str]) -> Helper:
-    data = GermanData(reader, {}, {"anrufen": _sentence("anrufen")})
+    data = GermanData(reader, {"anrufen": _sentence("anrufen")})
     lyrics = GermanLyrics(
         Translator(tmp_path, PROMPT, run=lambda prompt, message: ""),
         data=lambda: data,
@@ -164,6 +182,7 @@ def _helper(reader: LineReader, tmp_path: Path, started: list[str]) -> Helper:
         studied=lambda: frozenset({"leuchten"}),
         in_deck=lambda: frozenset({"Nacht"}),
         learn=lambda lemma, data: (started.append(lemma), ("started", None))[1],
+        speak=lambda text: Path(),
     )
     return Helper({"de": lyrics})
 
@@ -201,8 +220,19 @@ def test_translation_forms_fix_vocabulary_but_never_turn_pronouns_into_words(
     corrected = helper.languages["de"].translated(song, [line])
 
     assert corrected is not None
-    lemmas = {w.text: [e.lemma for e in w.entries] for w in corrected[0]}
-    assert lemmas["Halt"] == lemmas["fest"] == ["festhalten"]
-    assert lemmas["meine"] == []
+    lemmas = {w.text: w.entry and w.entry.lemma for w in corrected[0]}
+    assert lemmas["Halt"] == lemmas["fest"] == "festhalten"
+    assert lemmas["meine"] is None
     with pytest.raises(ValueError, match="not in a song"):
         helper.learn("Haus", lang="de")
+
+
+def test_a_word_that_is_not_vocabulary_still_shows_its_meaning(
+    reader: LineReader, tmp_path: Path
+) -> None:
+    song = _helper(reader, tmp_path, []).song(["Ich träume von der Nacht"], lang="de")
+
+    von = next(w for w in song["lines"][0] if w["text"] == "von")
+    assert von["gloss"] == "from; of; by"
+    assert von["chars"] == []  # a meaning only: nothing to start learning
+    assert "von" not in song["unknown"]

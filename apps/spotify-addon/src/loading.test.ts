@@ -28,8 +28,8 @@ function playing(
 				? {
 						key: "k",
 						lines: [[]],
-						unknown: "",
-						notInDeck: "",
+						unknown: [],
+						notInDeck: [],
 						total: 4,
 						translated,
 					}

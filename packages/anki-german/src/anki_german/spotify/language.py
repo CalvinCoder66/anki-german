@@ -11,7 +11,7 @@ import sys
 import threading
 import time
 from collections.abc import Callable, Mapping
-from dataclasses import asdict, dataclass
+from dataclasses import dataclass
 from pathlib import Path
 from typing import TYPE_CHECKING, Any
 
@@ -20,7 +20,7 @@ from anki_core.spotify.server import Song
 from anki_core.spotify.translate import LineTranslation, Translator
 
 from ..config import BACKUP_DIR, MODEL_NAME, SENTENCES_PATH, SPOTIFY_DIR, WANTED_PATH
-from .learn import learn_word
+from .learn import anki_client, learn_word
 from .study import LineReader, Word
 
 if TYPE_CHECKING:
@@ -28,7 +28,6 @@ if TYPE_CHECKING:
 
 GERMAN_VOICE_ID = "German_FriendlyMan"
 _ANKI_TTL_SECONDS = 300
-_MAX_SPOKEN_CHARS = 40
 # A dictionary form: letters, optionally joined by hyphens or apostrophes.
 _FORM = re.compile(r"[^\W\d_]+(?:['’-][^\W\d_]+)*")
 
@@ -50,7 +49,6 @@ class GermanData:
     """What the German half needs from disk, loaded on the first German song."""
 
     reader: LineReader
-    meanings: Mapping[str, str]
     sentences: Mapping[str, SentenceRecord]  # the best Tatoeba sentence for each word
 
 
@@ -71,11 +69,11 @@ def load_data() -> GermanData:
         glossary.names,
         LemmaLevels(load_goethe_levels()),
     )
-    return GermanData(reader, meanings, best_sentences(load_sentences(fixes=fixes)))
+    return GermanData(reader, best_sentences(load_sentences(fixes=fixes)))
 
 
 def _lemmas(words: list[list[Word]]) -> set[str]:
-    return {entry.lemma for line in words for word in line for entry in word.entries}
+    return {word.entry.lemma for line in words for word in line if word.entry}
 
 
 class GermanLyrics:
@@ -87,8 +85,8 @@ class GermanLyrics:
         studied: Callable[[], frozenset[str]],
         in_deck: Callable[[], frozenset[str]],
         learn: Callable[[str, GermanData], tuple[str, Path | None]],
+        speak: Callable[[str], Path],
         recall: Callable[[list[str]], dict[str, CardRecall]] = lambda keys: {},
-        speak: Callable[[str], Path] | None = None,
     ) -> None:
         self.translator = translator
         self._data = data
@@ -132,7 +130,7 @@ class GermanLyrics:
         for words, line in zip(song.words, lines, strict=True):
             row: list[Word] = []
             for word, form in zip(words, line.forms or ("",) * len(words), strict=True):
-                current = word.entries[0] if word.entries else None
+                current = word.entry
                 wanted = (
                     bool(form)
                     and _FORM.fullmatch(form) is not None
@@ -159,23 +157,19 @@ class GermanLyrics:
             raise ValueError("that word is not in a song you opened")
         return lemma
 
-    def memory(self, text: str, opened: list[Song]) -> dict[str, Any]:
-        found = self._recall([self._from_a_song(text, opened)])
-        return {key: asdict(recall) for key, recall in found.items()}
+    def memory(self, units: list[str], opened: list[Song]) -> dict[str, CardRecall]:
+        return self._recall([self._from_a_song(unit, opened) for unit in units])
 
     def sound(self, text: str, reading: str, opened: list[Song]) -> Path:
         spoken = {w.text for song in opened for line in song.words for w in line} | {
             lemma for song in opened for lemma in _lemmas(song.words)
         }
-        if len(text) > _MAX_SPOKEN_CHARS or text not in spoken:
+        if text not in spoken:
             raise ValueError("that word is not in a song you opened")
-        if self._speak is None:
-            raise ValueError("no German voice configured")
         return self._speak(text)
 
-    def learn(self, unit: str, opened: list[Song]) -> dict[str, Any]:
-        outcome, snapshot = self._learn(self._from_a_song(unit, opened), self._data())
-        return {"char": unit, "outcome": outcome, "snapshot": str(snapshot) if snapshot else None}
+    def learn(self, unit: str, opened: list[Song]) -> tuple[str, Path | None]:
+        return self._learn(self._from_a_song(unit, opened), self._data())
 
 
 def _cached_keys(read: Callable[[], set[str]]) -> Callable[[], frozenset[str]]:
@@ -209,18 +203,15 @@ def _once(load: Callable[[], GermanData]) -> Callable[[], GermanData]:
 
 def build(level: float = 3.5) -> GermanLyrics:
     from anki_core.anki_state import AnkiState
-    from anki_core.ankiconnect import AnkiConnectClient
 
     state = AnkiState(model_name=MODEL_NAME, field_name="Key", activation_template="Reading")
 
     def learn(lemma: str, data: GermanData) -> tuple[str, Path | None]:
         return learn_word(
-            AnkiConnectClient(
-                model_name=MODEL_NAME, field_name="Key", activation_template="Reading"
-            ),
+            anki_client(),
             lemma,
             sentence=data.sentences.get(lemma),
-            meanings=data.meanings,
+            meanings=data.reader.meanings,
             wanted_path=WANTED_PATH,
             work_dir=SPOTIFY_DIR,
             backup_dir=BACKUP_DIR,

@@ -9,18 +9,19 @@ lyric itself never goes on a card.
 
 from __future__ import annotations
 
-import json
 from collections.abc import Mapping
 from pathlib import Path
-from typing import TYPE_CHECKING, Literal, Protocol
+from typing import TYPE_CHECKING, Literal
 
-from anki_core.activation import NewCardClient, StartResult, activate_new_cards_first
+from anki_core.activation import ImportClient, activate_new_cards_first, import_new_cards_first
 
 from ..config import MODEL_NAME
 from ..deck import build_deck
-from ..sources import load_wanted
+from ..sources import load_wanted, save_wanted
 
 if TYPE_CHECKING:
+    from anki_core.ankiconnect import AnkiConnectClient
+
     from ..analysis import SentenceRecord
 
 TAG = "spotify-lyrics"
@@ -28,22 +29,14 @@ TAG = "spotify-lyrics"
 Outcome = Literal["started", "added", "already", "no-sentence"]
 
 
-class LearnClient(NewCardClient, Protocol):
-    def import_package(self, path: Path) -> None: ...
+def anki_client() -> AnkiConnectClient:
+    from anki_core.ankiconnect import AnkiConnectClient
 
-
-def remember_wanted(lemma: str, path: Path) -> None:
-    wanted = load_wanted(path)
-    if lemma not in wanted:
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text(
-            json.dumps(sorted([*wanted, lemma]), ensure_ascii=False, indent=2) + "\n",
-            encoding="utf-8",
-        )
+    return AnkiConnectClient(model_name=MODEL_NAME, field_name="Key", activation_template="Reading")
 
 
 def learn_word(
-    client: LearnClient,
+    client: ImportClient,
     lemma: str,
     *,
     sentence: SentenceRecord | None,
@@ -52,20 +45,18 @@ def learn_word(
     work_dir: Path,
     backup_dir: Path,
 ) -> tuple[Outcome, Path | None]:
-    def start(imported: bool = False) -> StartResult:
-        return activate_new_cards_first(
-            client, lemma, tag=TAG, backup_dir=backup_dir, model_name=MODEL_NAME, imported=imported
-        )
-
-    result = start()
-    if result.found:
-        return ("started", result.snapshot_path) if result.moved_card_ids else ("already", None)
+    started = activate_new_cards_first(
+        client, lemma, tag=TAG, backup_dir=backup_dir, model_name=MODEL_NAME
+    )
+    if started.found:
+        return ("started", started.snapshot_path) if started.moved_card_ids else ("already", None)
     if sentence is None:
         return "no-sentence", None
-    remember_wanted(lemma, wanted_path)
+    wanted = load_wanted(wanted_path)
+    if lemma not in wanted:
+        save_wanted([*wanted, lemma], wanted_path)
     package = build_deck([sentence], work_dir / "german_spotify_word.apkg", meanings)
-    client.import_package(package)
-    result = start(imported=True)
-    if not result.moved_card_ids:
-        raise RuntimeError(f"Anki imported {package} but shows no new card for {lemma!r}.")
-    return "added", result.snapshot_path
+    added = import_new_cards_first(
+        client, lemma, package, tag=TAG, backup_dir=backup_dir, model_name=MODEL_NAME
+    )
+    return "added", added.snapshot_path

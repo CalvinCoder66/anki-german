@@ -55,6 +55,51 @@ function onScreen(r: DOMRect): boolean {
 	);
 }
 
+function textRows(el: Element): number {
+	const range = document.createRange();
+	range.selectNodeContents(el);
+	return new Set([...range.getClientRects()].map((r) => Math.round(r.top)))
+		.size;
+}
+
+/** What is wrong with the open word panel's layout, for selftest and the browser tests. */
+export function panelLayoutProblems(box: HTMLElement): string[] {
+	const problems: string[] = [];
+	const outer = box.getBoundingClientRect();
+	if (!onScreen(outer)) problems.push("panel off-screen");
+	for (const el of box.querySelectorAll<HTMLElement>("*")) {
+		const r = el.getBoundingClientRect();
+		if (r.right > outer.right + 1 || r.bottom > outer.bottom + 1)
+			problems.push(`${el.className || el.tagName} overflows`);
+	}
+	for (const b of box.querySelectorAll<HTMLElement>(".sl-play")) {
+		const r = b.getBoundingClientRect();
+		if (Math.abs(r.width - r.height) > 1 || r.width < 18)
+			problems.push(
+				`play button ${Math.round(r.width)}x${Math.round(r.height)}`,
+			);
+		const icon = b.querySelector("svg")?.getBoundingClientRect();
+		const off = icon
+			? Math.max(
+					Math.abs(icon.x + icon.width / 2 - (r.x + r.width / 2)),
+					Math.abs(icon.y + icon.height / 2 - (r.y + r.height / 2)),
+				)
+			: Number.POSITIVE_INFINITY;
+		if (off > 1) problems.push(`play icon ${Math.round(off)}px off-centre`);
+	}
+	for (const el of box.querySelectorAll<HTMLElement>(
+		"button[data-action=learn], .sl-recall, .sl-panel-level, .sl-panel-word, .sl-panel-char",
+	))
+		if (textRows(el) > 1)
+			problems.push(`"${el.textContent}" wraps onto ${textRows(el)} rows`);
+	for (const el of box.querySelectorAll<HTMLElement>(
+		".sl-panel-muted, .sl-panel-gloss",
+	))
+		if (textRows(el) > 2)
+			problems.push(`"${el.textContent}" squeezed onto ${textRows(el)} rows`);
+	return problems;
+}
+
 /** Opens every drawn word's panel, without asking Anki for recall, and counts Start learning buttons for characters the deck lacks. */
 function learnOffersForMissing(lines: HTMLElement[]): number {
 	const notInDeck = song?.notInDeck ?? new Set<string>();
@@ -126,6 +171,7 @@ export async function selfTest(): Promise<Record<string, boolean | string>> {
 			[...(panel?.querySelectorAll(".sl-recall") ?? [])].some(
 				(e) => !e.textContent,
 			) && "recall not loaded",
+			...(panel ? panelLayoutProblems(panel) : []),
 		].filter(Boolean);
 		panelOk = problems.length === 0 || problems.join(", ");
 		closePanel();

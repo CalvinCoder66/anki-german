@@ -14,12 +14,13 @@ import threading
 import time
 from collections import OrderedDict
 from collections.abc import Iterable, Mapping
-from dataclasses import dataclass
+from dataclasses import asdict, dataclass
 from http import HTTPStatus
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 from typing import Any, Protocol
 
+from ..ankiconnect import CardRecall
 from ..loopback import local_request
 from .remote import DEFAULT_PORT, Remote, control_allowed
 from .translate import Translator
@@ -28,6 +29,7 @@ SPOTIFY_ORIGIN = "https://xpui.app.spotify.com"
 MAX_LINES = 200
 MAX_LINE_CHARS = 200
 _MAX_BODY_BYTES = 64_000
+_MAX_RECALL_UNITS = 8
 # More than a long playlist, so the playlist check never pushes out the playing song.
 _SONGS_KEPT = 300
 _LEARN_INTERVAL_SECONDS = 1.0
@@ -111,11 +113,11 @@ class Language(Protocol):
 
     def timing(self, key: str, song: Song) -> dict[str, Any]: ...
 
-    def memory(self, text: str, opened: list[Song]) -> dict[str, Any]: ...
+    def memory(self, units: list[str], opened: list[Song]) -> dict[str, CardRecall]: ...
 
     def sound(self, text: str, reading: str, opened: list[Song]) -> Path: ...
 
-    def learn(self, unit: str, opened: list[Song]) -> dict[str, Any]: ...
+    def learn(self, unit: str, opened: list[Song]) -> tuple[str, Path | None]: ...
 
 
 class Helper:
@@ -169,7 +171,7 @@ class Helper:
         song = self._song(key)
         language = self._language(song.lang)
         result = language.translator.translate(key, song.lines, song.words)
-        body: dict[str, Any] = {"lines": [_translation_json(x) for x in result]}
+        body: dict[str, Any] = {"lines": [asdict(x) for x in result]}
         corrected = language.translated(song, result)
         if corrected is not None:
             song.words = corrected
@@ -188,8 +190,15 @@ class Helper:
             return {"source": None}
         return self._language(song.lang).timing(key, song)
 
-    def memory(self, text: str, lang: str = "zh") -> dict[str, Any]:
-        return self._language(lang).memory(text, self._opened(lang))
+    def memory(self, units: object, lang: str = "zh") -> dict[str, Any]:
+        if (
+            not isinstance(units, list)
+            or not 1 <= len(units) <= _MAX_RECALL_UNITS
+            or not all(isinstance(u, str) for u in units)
+        ):
+            raise ValueError(f"units must be a list of 1-{_MAX_RECALL_UNITS} strings")
+        found = self._language(lang).memory(units, self._opened(lang))
+        return {unit: asdict(recall) for unit, recall in found.items()}
 
     def sound(self, text: str, reading: str, lang: str = "zh") -> Path:
         return self._language(lang).sound(text, reading[:80], self._opened(lang))
@@ -201,23 +210,18 @@ class Helper:
             if time.monotonic() - self._last_learn < _LEARN_INTERVAL_SECONDS:
                 raise ValueError("one at a time")
             try:
-                result = language.learn(unit, opened)
+                outcome, snapshot = language.learn(unit, opened)
             except ValueError:
                 raise  # a rejected request changed nothing, so it does not use up the slot
             except BaseException:
                 self._last_learn = time.monotonic()
                 raise
             self._last_learn = time.monotonic()
-            return result
-
-
-def _translation_json(line: Any) -> dict[str, Any]:
-    return {
-        "en": line.en,
-        "note": line.note,
-        "meanings": list(line.meanings),
-        "forms": list(line.forms),
-    }
+            return {
+                "char": unit,
+                "outcome": outcome,
+                "snapshot": str(snapshot) if snapshot else None,
+            }
 
 
 def make_server(
@@ -329,7 +333,7 @@ def make_server(
                 elif self.path == "/api/translation":
                     self._json(helper.translation(str(body.get("key", ""))))
                 elif self.path == "/api/memory":
-                    self._json(helper.memory(str(body.get("chars", "")), lang))
+                    self._json(helper.memory(body.get("units"), lang))
                 elif self.path == "/api/sound":
                     data = helper.sound(
                         str(body.get("text", "")), str(body.get("pinyin", "")), lang

@@ -98,11 +98,28 @@ const ACTIONS: Record<string, (a: Record<string, unknown>) => unknown> = {
 			learnButtons: panel?.querySelectorAll("[data-action=learn]").length,
 		};
 	},
+	style: (a) =>
+		[...document.querySelectorAll(String(a.selector))].slice(0, 5).map((el) => {
+			const css = getComputedStyle(el);
+			return {
+				rect: rect(el),
+				...Object.fromEntries(
+					String(a.props ?? "")
+						.split(",")
+						.filter(Boolean)
+						.map((p) => [p, css.getPropertyValue(p)]),
+				),
+			};
+		}),
 	panelInfo: () => ({
 		recall: [...(panel?.querySelectorAll(".sl-recall") ?? [])].map(
 			(e) => `${e.textContent} ${e.className}`,
 		),
 		playButtons: panel?.querySelectorAll("[data-action=play]").length,
+		meaning: Boolean(panel?.querySelector(".sl-panel-gloss")),
+		learnable: Boolean(panel?.querySelector(".sl-recall")),
+		chars: [...(panel?.querySelector(".sl-panel-word")?.textContent ?? "")]
+			.length,
 	}),
 	soundBytes: async (a) => {
 		const res = await fetch(`${HELPER}/api/sound`, {

@@ -1,12 +1,11 @@
 import * as OpenCC from "opencc-js/t2cn";
+import { HAN } from "./lines";
 
 const LYRIC_SCOPE = '[data-testid*="lyric" i], [class*="lyric" i]';
 
 export const LINE_TEXT = ".lyrics-lyricsContent-text";
 
 export const OURS = ".sl-line, .sl-panel";
-
-export const HAN = /[\u3400-\u4DBF\u4E00-\u9FFF]/;
 
 export const toSimplified = OpenCC.Converter({ from: "tw", to: "cn" });
 

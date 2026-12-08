@@ -1,6 +1,8 @@
 export type Lang = "zh" | "de";
 
-const HAN_CHAR = /[\u3400-\u4DBF\u4E00-\u9FFF]/;
+export const HAN = /[\u3400-\u4DBF\u4E00-\u9FFF]/;
+
+const HAN_ALL = new RegExp(HAN, "g");
 
 // Common German words that English lyrics don't use (not die, so, was, in, an).
 const GERMAN_WORDS = new Set(
@@ -12,7 +14,7 @@ const GERMAN_WORDS = new Set(
 /** Chinese when a line has Han characters; German when enough words are common German ones. */
 export function songLanguage(lines: string[]): Lang | null {
 	const text = lines.join("\n");
-	if (HAN_CHAR.test(text)) return "zh";
+	if (HAN.test(text)) return "zh";
 	const words = text.toLowerCase().match(/\p{L}+/gu) ?? [];
 	const german = words.filter((w) => GERMAN_WORDS.has(w)).length;
 	return words.length >= 8 && german / words.length >= 0.15 ? "de" : null;
@@ -20,17 +22,7 @@ export function songLanguage(lines: string[]): Lang | null {
 
 /** Whether a line has anything to study: Han characters, or for German any letters. */
 export function hasStudyText(line: string, lang: Lang): boolean {
-	return lang === "de" ? /\p{L}/u.test(line) : HAN_CHAR.test(line);
-}
-
-/** What is highlighted one at a time as it is sung: characters, or German words. */
-export function sungUnits(
-	line: string,
-	words: WordInfo[] | undefined,
-	lang: Lang,
-): number {
-	if (lang === "de") return words?.length ?? 0;
-	return (line.match(new RegExp(HAN_CHAR, "g")) ?? []).length;
+	return lang === "de" ? /\p{L}/u.test(line) : HAN.test(line);
 }
 
 /**
@@ -63,6 +55,8 @@ export interface WordInfo {
 	text: string;
 	pinyin: string;
 	chars: CharInfo[];
+	/** German: the meaning of a word no card teaches, such as "von". */
+	gloss?: string;
 }
 
 export interface LineTranslation {
@@ -205,9 +199,7 @@ export function learnMessage(char: string, outcome: string): string {
 }
 
 export function syllables(word: WordInfo): string[] {
-	const han = [...word.text].filter((c) =>
-		/[\u3400-\u4DBF\u4E00-\u9FFF]/.test(c),
-	);
+	const han = [...word.text].filter((c) => HAN.test(c));
 	const split = word.pinyin.split(/\s+/).filter(Boolean);
 	if (split.length === han.length) return split;
 	return han.map((c) => word.chars.find((x) => x.char === c)?.pinyin ?? "");
@@ -227,7 +219,7 @@ export function singingPace(
 		const count =
 			lang === "de"
 				? (line.match(/\p{L}+(?:['’-]\p{L}+)*/gu) ?? []).length
-				: (line.match(new RegExp(HAN_CHAR, "g")) ?? []).length;
+				: (line.match(HAN_ALL) ?? []).length;
 		const next = starts[i + 1];
 		if (!count || next === undefined) return;
 		chars += count;

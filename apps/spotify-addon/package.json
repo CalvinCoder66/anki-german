@@ -3,7 +3,7 @@
 	"private": true,
 	"type": "module",
 	"scripts": {
-		"check": "biome check . && tsc --noEmit && vitest run",
+		"check": "biome check . && tsc --noEmit && playwright install --only-shell chromium && vitest run",
 		"build": "esbuild src/main.ts --bundle --format=iife --target=chrome120 --outfile=dist/simplified-lyrics.js",
 		"deploy": "npm run check && npm run build && copy /Y dist\\simplified-lyrics.js \"%APPDATA%\\spicetify\\Extensions\\simplified-lyrics.js\" && \"%LOCALAPPDATA%\\spicetify\\spicetify.exe\" refresh -e && (cd ../.. && uv run --no-sync anki spotify control reload || \"%LOCALAPPDATA%\\spicetify\\spicetify.exe\" apply)"
 	},
@@ -12,8 +12,10 @@
 	},
 	"devDependencies": {
 		"@biomejs/biome": "2.6.10",
+		"@vitest/browser-playwright": "5.1.2",
 		"esbuild": "0.28.2",
 		"happy-dom": "21.0.4",
+		"playwright": "1.65.2",
 		"typescript": "7.0.2",
 		"vitest": "5.1.2"
 	}

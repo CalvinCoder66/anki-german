@@ -171,6 +171,11 @@ def load_wanted(path: Path = WANTED_PATH) -> list[str]:
     return json.loads(path.read_text(encoding="utf-8")) if path.exists() else []
 
 
+def save_wanted(words: list[str], path: Path = WANTED_PATH) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(sorted(words), ensure_ascii=False, indent=2) + "\n", "utf-8")
+
+
 def _read_sentences(path: Path) -> dict[int, str]:
     sentences: dict[int, str] = {}
     with bz2.open(path, "rt", encoding="utf-8") as handle:

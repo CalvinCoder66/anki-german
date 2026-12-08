@@ -9,7 +9,7 @@ from anki_chinese import tutor
 from anki_chinese.spotify.language import ChineseLyrics
 from anki_chinese.spotify.learn import TAG, learn_character
 from anki_chinese.spotify.study import split_line
-from anki_core.ankiconnect import LiveNoteCards
+from anki_core.ankiconnect import CardRecall, LiveNoteCards
 from anki_core.spotify.server import (
     SPOTIFY_ORIGIN,
     Helper,
@@ -137,12 +137,12 @@ def test_song_loads_when_known_characters_cannot_be_read() -> None:
         in_deck=lambda: frozenset(LINE),
     )
     song = Helper({"zh": chinese}).song([LINE])
-    assert song["unknown"] == ""
+    assert song["unknown"] == []
     assert song["lines"][0][0]["text"] == "夜里"
 
 
 def test_song_names_characters_the_deck_lacks_so_none_is_offered_to_learn() -> None:
-    assert _helper([]).song([LINE])["notInDeck"] == LINE[-1]
+    assert _helper([]).song([LINE])["notInDeck"] == [LINE[-1]]
 
 
 def test_learn_only_takes_one_character_from_an_opened_song() -> None:
@@ -158,6 +158,32 @@ def test_learn_only_takes_one_character_from_an_opened_song() -> None:
     with pytest.raises(ValueError, match="one at a time"):
         helper.learn("街")
     assert learned == ["静"]
+
+
+def test_recall_takes_the_characters_the_add_on_has_not_looked_up_yet() -> None:
+    asked: list[str] = []
+
+    def recall(chars: list[str]) -> dict[str, CardRecall]:
+        asked.extend(chars)
+        return {c: CardRecall("review", 0.9) for c in chars}
+
+    nothing = lambda: frozenset[str]()  # noqa: E731
+    chinese = ChineseLyrics(
+        Translator(Path(), "", run=lambda p, m: ""),
+        lambda char: ("started", None),
+        nothing,
+        nothing,
+        in_deck=nothing,
+        recall=recall,
+    )
+    helper = Helper({"zh": chinese})
+    helper.song([LINE])
+    # Not side by side in the line: the add-on leaves out characters it already asked about.
+    assert set(helper.memory(["夜", "风"])) == {"夜", "风"}
+    for bad in (["好"], ["安静"], [], ["夜"] * 9):
+        with pytest.raises(ValueError, match=r".+"):
+            helper.memory(bad)
+    assert asked == ["夜", "风"]
 
 
 class FakeAnki:

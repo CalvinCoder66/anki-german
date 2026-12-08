@@ -86,10 +86,9 @@ function trackMeta(item: Spicetify.TrackItem | undefined): {
 	};
 }
 
-/** Chinese sends characters as one string, German a list of dictionary forms. */
 interface Summary {
-	unknown: string | string[];
-	notInDeck: string | string[];
+	unknown: string[];
+	notInDeck: string[];
 	total: number;
 }
 

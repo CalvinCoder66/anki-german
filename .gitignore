@@ -20,3 +20,6 @@ data/chinese/state/
 data/german/build/
 data/german/state/
 data/german/reference/
+
+apps/spotify-addon/src/__screenshots__/
+apps/spotify-addon/.vitest/
