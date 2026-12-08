@@ -56,3 +56,18 @@ def test_recent_new_skips_torn_lines(tmp_path: Path) -> None:
     log.write_text(entry + '\n{"da\n', encoding="utf-8")
 
     assert tutor.recent_new(path=log) == ["处"]
+
+
+def test_load_known_falls_back_to_an_older_cache_when_anki_is_unreachable(
+    tmp_path: Path, monkeypatch
+) -> None:
+    cache = tmp_path / "known.json"
+    payload = {"updated": "2026-01-01T08:00:00", "source": "s", "studied": "你", "unlocked": ""}
+    cache.write_text(json.dumps(payload), encoding="utf-8")
+
+    def offline(path: Path) -> tutor.KnownCharacters:
+        raise tutor.KnownUnavailableError("offline")
+
+    monkeypatch.setattr(tutor, "refresh_known", offline)
+
+    assert tutor.load_known(cache).studied == {"你"}

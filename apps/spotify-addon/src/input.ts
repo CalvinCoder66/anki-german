@@ -1,4 +1,5 @@
 import { guarded, report } from "./helper-api";
+import { translate } from "./loading";
 import { closePanel, learn, openPanel, panel, playSound } from "./panel";
 import { toggleEnglish, togglePinyin } from "./render";
 import { song } from "./song";
@@ -25,6 +26,12 @@ export function jumpTo(line: number): void {
 
 export function onCapturedEvent(event: Event): void {
 	const target = event.target instanceof Element ? event.target : null;
+	if (target?.closest("[data-action=translate]")) {
+		event.stopImmediatePropagation();
+		// The info box is redrawn twice a second, which can swallow a click, so a press counts.
+		if (event.type === "pointerdown" && song) void translate(song);
+		return;
+	}
 	const hit = target?.closest<HTMLElement>(".sl-word, .sl-eye, .sl-panel");
 	if (!hit) {
 		if (event.type === "click" && panel) closePanel();

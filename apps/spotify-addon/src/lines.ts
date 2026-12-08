@@ -166,27 +166,12 @@ export function phraseGroups(
 	return groups;
 }
 
-const MS_PER_CHAR = 450;
-const SUNG_SHARE = 0.85;
-
-/**
- * When each character starts: NetEase's times when the line has them, otherwise
- * spread over most of the gap to the next line, at no slower than a typical pace.
- */
+/** NetEase's time for each character, or none when the line lacks them, so only Spotify's line timing shows. */
 export function charStartTimes(
 	timed: number[] | null | undefined,
-	lineStart: number,
-	nextStart: number | undefined,
 	count: number,
 ): number[] {
-	if (timed && timed.length === count) return timed;
-	const gap =
-		nextStart === undefined ? Number.POSITIVE_INFINITY : nextStart - lineStart;
-	const span = Math.min(gap * SUNG_SHARE, count * MS_PER_CHAR);
-	return Array.from(
-		{ length: count },
-		(_, i) => lineStart + (span * i) / count,
-	);
+	return timed && timed.length === count ? timed : [];
 }
 
 export function lineStarts(

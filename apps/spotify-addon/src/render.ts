@@ -52,7 +52,11 @@ function englishText(
 		return { en: t?.en || "(no translation)", note: t?.note ?? "" };
 	}
 	return {
-		en: current.translationFailed ? "Translation unavailable" : "Translating…",
+		en: {
+			"not-asked": "Not translated yet",
+			translating: "Translating…",
+			failed: "Translation unavailable",
+		}[current.translationStatus],
 		note: "",
 	};
 }
@@ -286,12 +290,7 @@ export function highlightSung(): void {
 		current.words[line],
 		current.lang,
 	);
-	const charStarts = charStartTimes(
-		current.charTimes?.[line],
-		starts[line] ?? 0,
-		starts[line + 1],
-		count,
-	);
+	const charStarts = charStartTimes(current.charTimes?.[line], count);
 	const sung = sungCount(charStarts, progress);
 	const key = `${line}:${sung}:${rendered.size}`;
 	if (key === shownKey) return;

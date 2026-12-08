@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import functools
 import os
+import sys
 from collections.abc import Callable
 from dataclasses import asdict
 from pathlib import Path
@@ -64,8 +65,14 @@ class ChineseLyrics:
 
     def summary(self, lines: list[str], words: list[list[Word]]) -> dict[str, Any]:
         hanzi = song_hanzi(lines)
+        try:
+            unknown = "".join(sorted(hanzi - self._known()))
+        except tutor.KnownUnavailableError as error:
+            # Known characters only mark words; the lyrics still load without them.
+            print(f"known characters unavailable: {error}", file=sys.stderr, flush=True)
+            unknown = ""
         return {
-            "unknown": "".join(sorted(hanzi - self._known())),
+            "unknown": unknown,
             "notInDeck": "".join(sorted(hanzi - self._in_deck())),
             "total": len(hanzi),
         }

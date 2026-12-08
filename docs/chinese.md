@@ -37,11 +37,17 @@ uv run anki chinese activate undo latest --confirm
 
 ## Spotify lyrics
 
+The add-on shows nothing without its helper (tray icon with Stop). Lyrics and words need no Anki; recall and **Start learning** need Anki open, English needs `claude` on PATH. Run it by hand with `uv run anki spotify serve`, or have Windows start it whenever Spotify starts. It then exits when Spotify closes, re-applies Spicetify after a Spotify update, and logs to `data/cache/spotify_helper.log`.
+
+Once, in an administrator PowerShell at the repo root (it also turns on Windows' record of program starts, which the task's trigger reads):
+
 ```bash
-uv run anki spotify serve
+uv run anki spotify install
 ```
 
 The same helper serves German songs; see [German Spotify lyrics](german.md#spotify-lyrics).
+
+English is cached per song. Claude translates only the uncached songs of the playing playlist (checked once a day) or a song whose **Translate** button you press in the info box. A line NetEase does not time keeps Spotify's line highlight.
 
 Build and deploy the Spicetify extension from `apps/spotify-addon/` (reloads inside a running Spotify without stopping playback; restarts only if the add-on does not answer):
 

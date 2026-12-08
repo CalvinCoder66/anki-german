@@ -42,7 +42,7 @@ export function loadSong(lines: string[], unknown = "", notInDeck = ""): Song {
 			note: "",
 			meanings: [],
 		})),
-		translationFailed: false,
+		translationStatus: "translating",
 	};
 	setSong(song);
 	return song;

@@ -110,9 +110,9 @@ export function fillPanel(): void {
 		"",
 		meaning
 			? `In this line: ${meaning}`
-			: song.translationFailed
-				? ""
-				: "Meaning in this line is coming…",
+			: song.translationStatus === "translating"
+				? "Meaning in this line is coming…"
+				: "",
 	);
 	panel.replaceChildren(head, inLine);
 	for (const c of word.chars) {

@@ -57,7 +57,7 @@ describe("German lines", () => {
 			],
 			unknown: new Set(["Liebling"]),
 			notInDeck: new Set(),
-			translationFailed: false,
+			translationStatus: "not-asked",
 		});
 		fakeLyricsPage([line]);
 		renderAll();

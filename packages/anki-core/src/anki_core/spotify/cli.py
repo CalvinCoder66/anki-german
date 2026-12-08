@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import os
+import sys
 import threading
 from typing import TYPE_CHECKING
 
@@ -11,6 +13,20 @@ if TYPE_CHECKING:
     from .server import Helper
 
 app = typer.Typer(help="Spotify lyrics study helper: words, translations, start learning.")
+
+
+_LOG_LIMIT_BYTES = 2_000_000
+
+
+def _log_to_file() -> None:
+    """Under pythonw there is no stderr, so errors and crashes would vanish."""
+    from ..paths import repo_root
+
+    path = repo_root() / "data" / "cache" / "spotify_helper.log"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    mode = "w" if path.exists() and path.stat().st_size > _LOG_LIMIT_BYTES else "a"
+    log = path.open(mode, encoding="utf-8", buffering=1)
+    sys.stdout = sys.stderr = log
 
 
 def _tray_icon(stop: threading.Event) -> None:
@@ -24,7 +40,6 @@ def _tray_icon(stop: threading.Event) -> None:
 
     def quit_helper(icon: pystray.Icon) -> None:
         stop.set()
-        icon.stop()
 
     icon = pystray.Icon(
         "anki-spotify",
@@ -32,6 +47,7 @@ def _tray_icon(stop: threading.Event) -> None:
         "Spotify lyrics study helper",
         menu=pystray.Menu(pystray.MenuItem("Stop", quit_helper)),
     )
+    threading.Thread(target=lambda: (stop.wait(), icon.stop()), daemon=True).start()
     icon.run()
 
 
@@ -51,13 +67,29 @@ def serve(
     german_level: float = typer.Option(
         3.5, help="Your German level (A1=1 … C2=6): words at or below it count as known."
     ),
+    while_spotify: bool = typer.Option(
+        False,
+        help="Exit when Spotify closes, and re-apply Spicetify if a Spotify update removed it.",
+    ),
 ) -> None:
     """Run the helper until stopped from its tray icon or with Ctrl+C."""
     from .server import DEFAULT_PORT, make_server
+    from .with_spotify import (
+        reapply_spicetify,
+        spicetify_wiped,
+        spotify_dir,
+        wait_while_spotify_runs,
+    )
 
+    if sys.stderr is None:
+        _log_to_file()
+    if while_spotify and spicetify_wiped(spotify_dir()):
+        reapply_spicetify()
     server = make_server(build_helper(german_level))
     stop = threading.Event()
     threading.Thread(target=server.serve_forever, daemon=True).start()
+    if while_spotify:
+        threading.Thread(target=wait_while_spotify_runs, args=(stop,), daemon=True).start()
     typer.echo(f"Spotify lyrics helper on http://127.0.0.1:{DEFAULT_PORT}")
     try:
         if tray:
@@ -69,6 +101,25 @@ def serve(
     finally:
         server.shutdown()
         server.server_close()
+
+
+@app.command()
+def install() -> None:
+    """Start the helper whenever Spotify starts, through a Task Scheduler task (run as admin)."""
+    from pathlib import Path
+
+    from ..paths import repo_root
+    from .with_spotify import TASK_NAME, install_task, running_as_admin
+
+    if not running_as_admin():
+        raise typer.BadParameter("run this once in an administrator PowerShell")
+    install_task(repo_root())
+    old_shortcut = (
+        Path(os.environ["APPDATA"])
+        / "Microsoft/Windows/Start Menu/Programs/Startup/Spotify lyrics helper.lnk"
+    )
+    old_shortcut.unlink(missing_ok=True)
+    typer.echo(f"Installed Task Scheduler task {TASK_NAME}.")
 
 
 @app.command()

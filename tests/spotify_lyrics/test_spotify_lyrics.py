@@ -5,6 +5,7 @@ from pathlib import Path
 
 import pytest
 
+from anki_chinese import tutor
 from anki_chinese.spotify.language import ChineseLyrics
 from anki_chinese.spotify.learn import TAG, learn_character
 from anki_chinese.spotify.study import split_line
@@ -121,6 +122,22 @@ def _helper(learned: list[str]) -> Helper:
 def test_song_reports_characters_not_yet_known() -> None:
     song = _helper([]).song([LINE])
     assert set(song["unknown"]) == set(LINE) - set("夜里的")
+    assert song["lines"][0][0]["text"] == "夜里"
+
+
+def test_song_loads_when_known_characters_cannot_be_read() -> None:
+    def offline() -> frozenset[str]:
+        raise tutor.KnownUnavailableError("Anki closed")
+
+    chinese = ChineseLyrics(
+        Translator(Path(), "", run=lambda p, m: ""),
+        lambda char: ("started", None),
+        offline,
+        offline,
+        in_deck=lambda: frozenset(LINE),
+    )
+    song = Helper({"zh": chinese}).song([LINE])
+    assert song["unknown"] == ""
     assert song["lines"][0][0]["text"] == "夜里"
 
 

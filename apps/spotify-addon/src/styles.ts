@@ -55,6 +55,8 @@ export function addStyles(): void {
 .sl-info-row + .sl-info-row { margin-top: 4px; }
 .sl-info-label { color: #b3b3b3; }
 .sl-info-value { font-family: ui-monospace, Consolas, monospace; text-align: right; }
+.sl-translate { pointer-events: auto; background: #1ed760; color: #000; border: 0; border-radius: 10px;
+  padding: 0 8px; font: 600 11px sans-serif; cursor: pointer; }
 .sl-info-hints { margin-top: 8px; padding-top: 6px; border-top: 1px solid rgba(255,255,255,0.15); color: #b3b3b3; }
 .sl-good { color: #1ed760; }
 .sl-unsure { color: #f5a623; }
