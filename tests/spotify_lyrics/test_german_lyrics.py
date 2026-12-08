@@ -170,8 +170,9 @@ def test_undo_never_deletes_a_note_the_start_did_not_add(tmp_path: Path) -> None
     anki.notes["anrufen"] = (7, {70: 5})  # a later `anki german build` adds it
 
     with pytest.raises(SnapshotError):
-        undo_new_cards_first(anki, latest_start_snapshot(tmp_path / "backups"),
-                             backup_dir=tmp_path / "backups")
+        undo_new_cards_first(
+            anki, latest_start_snapshot(tmp_path / "backups"), backup_dir=tmp_path / "backups"
+        )
     assert anki.notes == {"anrufen": (7, {70: 5})}
 
 
